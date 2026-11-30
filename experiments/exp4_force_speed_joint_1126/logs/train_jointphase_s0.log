@@ -1,0 +1,34 @@
+pybullet build time: Jan 29 2025 23:16:28
+[jointphase_s0] stage 1 found -> resume from stage 2
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=  43896] return=  82.68  success=0.91  drops=2.32  time= 26.7s  force=  5.8N
+[ep   100 | t=  56452] return=  78.21  success=0.87  drops=2.86  time= 24.8s  force=  5.7N
+[ep   150 | t=  67856] return=  69.79  success=0.85  drops=3.44  time= 23.5s  force=  5.5N
+[ep   200 | t=  80032] return=  80.39  success=0.87  drops=3.28  time= 24.5s  force=  5.5N
+[ep   250 | t=  91540] return=  64.45  success=0.83  drops=3.68  time= 22.8s  force=  5.4N
+[ep   300 | t= 103752] return=  58.51  success=0.82  drops=4.68  time= 24.0s  force=  5.3N
+[ep   350 | t= 115444] return=  49.10  success=0.80  drops=5.04  time= 23.3s  force=  5.3N
+[ep   400 | t= 126900] return=  60.30  success=0.84  drops=4.50  time= 23.0s  force=  5.4N
+[ep   450 | t= 137944] return=  80.71  success=0.88  drops=2.88  time= 22.6s  force=  5.4N
+[ep   500 | t= 149352] return=  88.14  success=0.89  drops=2.28  time= 22.0s  force=  5.5N
+[ep   550 | t= 160836] return=  89.15  success=0.88  drops=2.66  time= 23.4s  force=  5.4N
+[ep   600 | t= 172644] return=  99.27  success=0.90  drops=2.10  time= 23.2s  force=  5.4N
+[ep   650 | t= 183576] return=  95.11  success=0.92  drops=1.90  time= 22.0s  force=  5.4N
+[ep   700 | t= 194692] return=  93.98  success=0.90  drops=1.92  time= 22.1s  force=  5.4N
+[ep   750 | t= 206276] return=  97.07  success=0.89  drops=2.08  time= 23.1s  force=  5.4N
+[ep   800 | t= 217576] return=  99.95  success=0.91  drops=2.02  time= 22.9s  force=  5.4N
+[ep   850 | t= 229080] return=  91.04  success=0.87  drops=2.36  time= 22.3s  force=  5.4N
+[ep   900 | t= 239612] return=  87.68  success=0.88  drops=2.26  time= 21.7s  force=  5.4N
+[ep   950 | t= 250748] return= 107.64  success=0.91  drops=1.38  time= 22.1s  force=  5.5N
+[ep  1000 | t= 261680] return=  97.82  success=0.90  drops=1.76  time= 21.6s  force=  5.5N
+[ep  1050 | t= 272932] return=  96.89  success=0.88  drops=2.22  time= 23.0s  force=  5.5N
+[ep  1100 | t= 284396] return=  99.04  success=0.90  drops=2.00  time= 22.5s  force=  5.5N
+[ep  1150 | t= 295372] return= 103.92  success=0.92  drops=1.42  time= 22.0s  force=  5.5N
+[ep  1200 | t= 306744] return=  96.09  success=0.89  drops=2.12  time= 22.4s  force=  5.5N
+[ep  1250 | t= 317484] return=  95.04  success=0.89  drops=1.96  time= 21.9s  force=  5.5N
+[ep  1300 | t= 329056] return=  94.61  success=0.88  drops=2.30  time= 22.6s  force=  5.4N
+[jointphase_s0] stage 2 done in 18.0 min -> experiments/exp4_force_speed_joint_1126/models/jointphase_s0.zip
+[jointphase_s0] total 18.0 min

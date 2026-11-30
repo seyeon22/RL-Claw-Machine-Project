@@ -1,0 +1,80 @@
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+  90/900 episodes
+  180/900 episodes
+  270/900 episodes
+  360/900 episodes
+  450/900 episodes
+  540/900 episodes
+  630/900 episodes
+  720/900 episodes
+  810/900 episodes
+  900/900 episodes
+                                    return  return_se  success  drops   time
+label                                                                       
+SAC-Full s1                         111.78       3.96     0.92   2.06  25.16
+SAC-Full s2                         109.87       3.96     0.92   2.04  28.75
+SAC-Full s0                         109.45       3.94     0.92   2.12  27.11
+SAC-Full s2 | frozen position+slip  107.79       4.11     0.91   2.11  28.03
+SAC-Full s0 | frozen position+slip  101.46       4.40     0.87   2.28  26.24
+SAC-Full s2 | frozen velocity       100.72       4.03     0.89   2.46  28.32
+SAC-Full s1 | frozen position+slip  100.40       4.73     0.87   2.51  24.42
+SAC-Full s1 | frozen velocity        98.29       4.51     0.88   2.86  25.11
+SAC-Full s2 | frozen all             97.77       4.31     0.89   2.65  27.87
+SAC-Full s0 | frozen velocity        95.97       4.66     0.87   2.83  26.29
+SAC-Full s0 | frozen all             93.39       4.56     0.86   2.90  25.81
+SAC-Full s1 | frozen all             86.56       5.18     0.83   3.30  24.38
+
+[frozen - original, paired]
+   seed          group   diff  ci_lo  ci_hi
+0     0            all -16.06 -22.35  -9.77
+1     0       velocity -13.48 -19.23  -7.72
+2     0  position+slip  -7.99 -12.47  -3.50
+3     1            all -25.22 -31.98 -18.46
+4     1       velocity -13.49 -19.10  -7.88
+5     1  position+slip -11.39 -17.42  -5.35
+6     2            all -12.10 -17.57  -6.63
+7     2       velocity  -9.15 -13.78  -4.53
+8     2  position+slip  -2.09  -5.50   1.33
+
+[mean over seeds]
+                mean   std
+group                     
+all           -17.79  6.73
+position+slip  -7.15  4.71
+velocity      -12.04  2.50
+
+[R^2 of carry-phase speed command]
+                label      n  speed_std  phase+time  +object state (observable)  +hidden mass/friction
+0  (ref) old sac_push  16431      0.242       0.743                       0.835                  0.843
+1         SAC-Full s0  14974      0.247       0.823                       0.909                  0.917
+2         SAC-Full s1  13097      0.258       0.833                       0.929                  0.934
+3         SAC-Full s2  16428      0.244       0.854                       0.922                  0.923
+4        SAC-Phase s0  14602      0.246       0.943                       0.944                  0.947
+5        SAC-Phase s1  14226      0.206       0.936                       0.948                  0.948
+6        SAC-Phase s2  14549      0.194       0.914                       0.939                  0.939
+
+[carry-phase speed & smoothness]
+                           mean_abs_dv  p95_abs_dv  carry_speed   LIFT  LOWER  TRANSPORT
+label                                                                                   
+(ref) old sac_push               0.066       0.227        0.469  0.309  0.910      0.548
+Empty 1.0 / carry 0.2            0.000       0.000        0.200  0.200  0.200      0.200
+Fixed v=0.2                      0.000       0.000        0.200  0.200  0.200      0.200
+Mimic(SAC-Full s0) raw           0.066       0.173        0.515  0.330  0.938      0.642
+Mimic(SAC-Full s0) smooth        0.059       0.100        0.496  0.330  0.774      0.617
+Mimic(SAC-Full s1) raw           0.081       0.170        0.595  0.386  0.923      0.747
+Mimic(SAC-Full s1) smooth        0.076       0.100        0.546  0.373  0.807      0.668
+Mimic(SAC-Full s2) raw           0.064       0.151        0.482  0.303  0.888      0.604
+Mimic(SAC-Full s2) smooth        0.058       0.100        0.470  0.302  0.731      0.593
+Oracle rule *                    0.000       0.000        0.462  0.423  0.494      0.481
+Reactive rule (tuned)            0.039       0.300        0.539  0.417  0.844      0.574
+SAC-Full s0                      0.070       0.218        0.518  0.328  0.932      0.652
+SAC-Full s1                      0.091       0.246        0.592  0.384  0.928      0.744
+SAC-Full s2                      0.069       0.197        0.471  0.295  0.889      0.591
+SAC-Phase s0                     0.075       0.173        0.502  0.314  0.721      0.707
+SAC-Phase s1                     0.064       0.181        0.504  0.327  0.735      0.661
+SAC-Phase s2                     0.100       0.386        0.493  0.364  0.656      0.587
+Schedule rule (tuned)            0.036       0.300        0.545  0.419  0.900      0.577
+Schedule rule + smooth           0.036       0.300        0.545  0.419  0.900      0.577

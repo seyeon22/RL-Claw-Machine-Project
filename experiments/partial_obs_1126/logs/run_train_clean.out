@@ -1,0 +1,7 @@
+train done history_clean s2 00:20 [history_clean_s2] total 30.4 min
+train done history_clean s1 00:20 [history_clean_s1] total 30.4 min
+train done history_clean s0 00:20 [history_clean_s0] total 30.4 min
+train done partial_clean s2 00:21 [partial_clean_s2] total 31.0 min
+train done partial_clean s1 00:21 [partial_clean_s1] total 31.0 min
+train done partial_clean s0 00:21 [partial_clean_s0] total 31.0 min
+DONE

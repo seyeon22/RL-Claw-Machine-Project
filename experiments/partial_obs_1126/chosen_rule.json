@@ -1,0 +1,21 @@
+{
+  "F": 6.0,
+  "speeds_name": "faster",
+  "speeds": {
+    "lift_v0": 0.4,
+    "lift_v1": 0.9,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0
+  },
+  "react": {
+    "thresh": 0.04,
+    "v_slow": 0.4,
+    "dF": 4.0,
+    "hold": 0.3
+  },
+  "tune_return": {
+    "rule": 118.92484997177704,
+    "reactive": 120.11129997178597
+  }
+}

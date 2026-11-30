@@ -1,0 +1,58 @@
+           low                    label    ret  ret_se  score  acquired  drops  invalid  choices
+9   rule_servo  value rule (calibrated)  85.02    2.07   9.52      2.51   0.42     0.00     4.03
+8   rule_servo              score-first  84.72    1.95   9.51      2.46   0.46     0.00     4.06
+6   rule_servo                  nearest  74.20    2.13   8.40      2.68   0.37     0.00     4.25
+1   rule_servo    PPO-HL[rule_servo_s1]  74.01    2.10   8.64      2.68   0.23     1.62     3.91
+4   rule_servo     PPO-HL[sac_grasp_s1]  72.18    1.97   8.10      2.60   0.16     0.00     3.59
+2   rule_servo    PPO-HL[rule_servo_s2]  71.90    1.99   8.16      2.60   0.14     0.54     3.61
+5   rule_servo     PPO-HL[sac_grasp_s2]  71.70    2.07   8.04      2.58   0.13     0.00     3.56
+3   rule_servo     PPO-HL[sac_grasp_s0]  71.69    2.02   8.06      2.60   0.14     0.12     3.60
+0   rule_servo    PPO-HL[rule_servo_s0]  71.39    1.95   8.16      2.60   0.16     0.70     3.68
+7   rule_servo                   random  63.50    2.03   7.36      2.48   0.43     0.00     3.72
+18   sac_grasp              score-first  84.02    2.14   9.53      2.49   0.66     0.00     4.42
+19   sac_grasp  value rule (calibrated)  83.78    2.21   9.47      2.56   0.58     0.00     4.31
+15   sac_grasp     PPO-HL[sac_grasp_s2]  76.12    2.20   8.56      2.72   0.30     0.00     3.92
+14   sac_grasp     PPO-HL[sac_grasp_s1]  76.00    2.12   8.52      2.76   0.25     0.00     3.92
+13   sac_grasp     PPO-HL[sac_grasp_s0]  74.33    2.18   8.40      2.74   0.30     0.12     3.98
+11   sac_grasp    PPO-HL[rule_servo_s1]  72.71    2.33   8.68      2.68   0.48     1.87     4.29
+10   sac_grasp    PPO-HL[rule_servo_s0]  72.06    2.18   8.36      2.71   0.34     0.94     4.10
+12   sac_grasp    PPO-HL[rule_servo_s2]  71.85    2.20   8.33      2.72   0.33     0.90     4.08
+16   sac_grasp                  nearest  67.72    2.21   7.94      2.56   0.74     0.00     4.61
+17   sac_grasp                   random  60.78    2.19   7.22      2.40   0.70     0.00     4.03
+           low                      a                        b   diff     lo     hi    n
+0    sac_grasp  PPO-HL[rule_servo_s0]  value rule (calibrated) -11.72 -15.31  -8.13  200
+1    sac_grasp  PPO-HL[rule_servo_s0]                  nearest   4.33   0.46   8.20  200
+2    sac_grasp  PPO-HL[rule_servo_s0]              score-first -11.97 -16.02  -7.92  200
+3    sac_grasp  PPO-HL[rule_servo_s1]  value rule (calibrated) -11.06 -14.96  -7.17  200
+4    sac_grasp  PPO-HL[rule_servo_s1]                  nearest   4.98   0.81   9.16  200
+5    sac_grasp  PPO-HL[rule_servo_s1]              score-first -11.32 -15.49  -7.14  200
+6    sac_grasp  PPO-HL[rule_servo_s2]  value rule (calibrated) -11.92 -15.50  -8.35  200
+7    sac_grasp  PPO-HL[rule_servo_s2]                  nearest   4.12  -0.01   8.26  200
+8    sac_grasp  PPO-HL[rule_servo_s2]              score-first -12.18 -16.25  -8.10  200
+9    sac_grasp   PPO-HL[sac_grasp_s0]  value rule (calibrated)  -9.44 -13.16  -5.72  200
+10   sac_grasp   PPO-HL[sac_grasp_s0]                  nearest   6.61   2.39  10.83  200
+11   sac_grasp   PPO-HL[sac_grasp_s0]              score-first  -9.69 -13.68  -5.70  200
+12   sac_grasp   PPO-HL[sac_grasp_s1]  value rule (calibrated)  -7.78 -11.19  -4.36  200
+13   sac_grasp   PPO-HL[sac_grasp_s1]                  nearest   8.28   4.24  12.31  200
+14   sac_grasp   PPO-HL[sac_grasp_s1]              score-first  -8.02 -11.85  -4.20  200
+15   sac_grasp   PPO-HL[sac_grasp_s2]  value rule (calibrated)  -7.65 -11.36  -3.94  200
+16   sac_grasp   PPO-HL[sac_grasp_s2]                  nearest   8.40   4.30  12.50  200
+17   sac_grasp   PPO-HL[sac_grasp_s2]              score-first  -7.90 -11.85  -3.95  200
+18  rule_servo  PPO-HL[rule_servo_s0]  value rule (calibrated) -13.64 -17.01 -10.27  200
+19  rule_servo  PPO-HL[rule_servo_s0]                  nearest  -2.82  -6.47   0.84  200
+20  rule_servo  PPO-HL[rule_servo_s0]              score-first -13.34 -17.01  -9.67  200
+21  rule_servo  PPO-HL[rule_servo_s1]  value rule (calibrated) -11.02 -14.11  -7.92  200
+22  rule_servo  PPO-HL[rule_servo_s1]                  nearest  -0.19  -3.59   3.21  200
+23  rule_servo  PPO-HL[rule_servo_s1]              score-first -10.72 -14.46  -6.97  200
+24  rule_servo  PPO-HL[rule_servo_s2]  value rule (calibrated) -13.13 -16.70  -9.56  200
+25  rule_servo  PPO-HL[rule_servo_s2]                  nearest  -2.31  -5.80   1.19  200
+26  rule_servo  PPO-HL[rule_servo_s2]              score-first -12.83 -16.55  -9.11  200
+27  rule_servo   PPO-HL[sac_grasp_s0]  value rule (calibrated) -13.33 -16.87  -9.79  200
+28  rule_servo   PPO-HL[sac_grasp_s0]                  nearest  -2.51  -6.52   1.51  200
+29  rule_servo   PPO-HL[sac_grasp_s0]              score-first -13.03 -16.80  -9.26  200
+30  rule_servo   PPO-HL[sac_grasp_s1]  value rule (calibrated) -12.85 -16.10  -9.60  200
+31  rule_servo   PPO-HL[sac_grasp_s1]                  nearest  -2.03  -5.70   1.65  200
+32  rule_servo   PPO-HL[sac_grasp_s1]              score-first -12.55 -16.26  -8.84  200
+33  rule_servo   PPO-HL[sac_grasp_s2]  value rule (calibrated) -13.32 -17.00  -9.65  200
+34  rule_servo   PPO-HL[sac_grasp_s2]                  nearest  -2.50  -6.28   1.28  200
+35  rule_servo   PPO-HL[sac_grasp_s2]              score-first -13.02 -16.96  -9.09  200

@@ -1,0 +1,33 @@
+pybullet build time: Jan 29 2025 23:16:28
+  280/2800 episodes
+  560/2800 episodes
+  840/2800 episodes
+  1120/2800 episodes
+  1400/2800 episodes
+  1680/2800 episodes
+  1960/2800 episodes
+  2240/2800 episodes
+  2520/2800 episodes
+  2800/2800 episodes
+[return]
+cond                   shock O / offset O  shock O / offset X  shock X / offset O  shock X / offset X
+group                                                                                                
+SAC-Full                            110.0               133.3               130.6               144.4
+SAC-Phase                            90.0               120.9               108.8               131.6
+Schedule rule (tuned)                96.2               122.7               109.9               132.2
+SAC-Full - Schedule                  13.9                10.6                20.8                12.2
+SAC-Full - SAC-Phase                 20.0                12.4                21.9                12.8
+
+[drops per episode]
+cond                   shock O / offset O  shock O / offset X  shock X / offset O  shock X / offset X
+group                                                                                                
+SAC-Full                             2.09                0.70                0.96                0.11
+SAC-Phase                            3.14                1.33                2.04                0.71
+Schedule rule (tuned)                2.90                1.39                2.19                0.82
+
+[time]
+cond                   shock O / offset O  shock O / offset X  shock X / offset O  shock X / offset X
+group                                                                                                
+SAC-Full                             27.0                25.0                26.1                24.4
+SAC-Phase                            25.9                25.0                25.5                24.8
+Schedule rule (tuned)                24.5                23.8                24.4                23.6

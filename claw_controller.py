@@ -1,0 +1,553 @@
+"""
+claw_controller.py
+==================
+005_pick_and_place.py 의 헬퍼/파지 코드를 재사용해 만든 "집게 힘 + 이동 속도" 제어기와
+인형뽑기 씬(물체 여러 개 + 획득 구역) 생성 함수.
+
+005 와 달라진 점
+----------------
+* 모든 함수가 BulletClient(pb) 를 인자로 받는다 -> DIRECT 환경을 여러 개 띄워도 서로 간섭 X.
+* move_arm_to_pose() 는 "목표에 도착할 때까지 도는 함수" 였지만,
+  여기서는 move_step() 이 시뮬레이션 1 스텝만 진행한다.
+  -> RL Agent 가 이동 도중에도 힘/속도를 바꿀 수 있다.
+* 이동 속도 = EE(end-effector) 목표점을 매 스텝 speed*dt 만큼 직선으로 전진시킨 뒤 IK.
+  (time.sleep 을 바꾸는 것이 아니라 "목표 위치 변화량" 을 조절)
+  smooth_joint_targets() 는 관절 공간 안전 리미터로 그대로 사용한다.
+* 집게 힘 = close_gripper(force=F). PyBullet 의 force 는 실제 접촉력이 아니라
+  "모터가 낼 수 있는 최대 힘" 이다. 물체에 막혀 모터가 포화되면 접촉 수직력 ~= F 가 된다.
+  (실제 측정값은 measured_grip_force() 로 관측)
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import List, Optional, Sequence, Tuple
+
+import numpy as np
+import pybullet as p
+import pybullet_data
+
+PANDA_URDF = "assets/franka_panda/panda.urdf"
+CUBE_URDF = "assets/cubes/5cm_red_cube.urdf"
+CUBE_BASE_SIZE = 0.05  # URDF 상의 큐브 한 변 길이 (m)
+
+DOWN_ORN = p.getQuaternionFromEuler([math.pi, 0, 0])  # 집게가 바닥을 향하는 자세
+
+
+# ============================================================================
+# 005_pick_and_place.py 헬퍼 (BulletClient 버전)
+# ============================================================================
+def get_joint_indices_by_type(pb, body_id: int,
+                              include_types=(p.JOINT_REVOLUTE, p.JOINT_PRISMATIC)) -> Tuple[List[int], List[str]]:
+    idxs, names = [], []
+    for j in range(pb.getNumJoints(body_id)):
+        info = pb.getJointInfo(body_id, j)
+        if info[2] in include_types:
+            idxs.append(j)
+            names.append(info[1].decode("utf-8"))
+    return idxs, names
+
+
+def get_joint_index_by_name(pb, body_id: int, name: str) -> int:
+    for j in range(pb.getNumJoints(body_id)):
+        if pb.getJointInfo(body_id, j)[1].decode("utf-8") == name:
+            return j
+    raise ValueError(f"Joint '{name}' not found.")
+
+
+def get_link_index_by_name(pb, body_id: int, name: str) -> int:
+    for j in range(pb.getNumJoints(body_id)):
+        if pb.getJointInfo(body_id, j)[12].decode("utf-8") == name:
+            return j
+    raise ValueError(f"Link '{name}' not found.")
+
+
+def read_limits(pb, body_id: int, joint_indices: List[int]):
+    lowers, uppers, ranges = [], [], []
+    for j in joint_indices:
+        info = pb.getJointInfo(body_id, j)
+        lowers.append(info[8])
+        uppers.append(info[9])
+        ranges.append(info[9] - info[8])
+    return lowers, uppers, ranges
+
+
+def open_gripper(pb, body_id: int, j1: int, j2: int, width_each=0.04, force=50.0):
+    for j in (j1, j2):
+        pb.setJointMotorControl2(body_id, j, p.POSITION_CONTROL, targetPosition=width_each,
+                                 positionGain=0.01, velocityGain=0.1, force=force)
+
+
+def close_gripper(pb, body_id: int, j1: int, j2: int, force=50.0):
+    """force = 모터 최대 구동력 [N]. 물체에 막혀 포화되면 손가락 하나당 접촉 수직력 ~= force."""
+    for j in (j1, j2):
+        pb.setJointMotorControl2(body_id, j, p.POSITION_CONTROL, targetPosition=0.0,
+                                 positionGain=0.01, velocityGain=0.1, force=force)
+
+
+def object_has_settled(pb, body_id: int, lin_thresh=0.03, ang_thresh=0.1) -> bool:
+    lin, ang = pb.getBaseVelocity(body_id)
+    return (np.linalg.norm(lin) < lin_thresh) and (np.linalg.norm(ang) < ang_thresh)
+
+
+def smooth_joint_targets(pb, body_id: int, joint_indices: List[int], ik_targets: Sequence[float],
+                         step_size=0.02) -> List[float]:
+    """관절 목표 변화량을 step_size [rad/step] 로 제한 (관절 속도 리미터)."""
+    out = []
+    for k, j in enumerate(joint_indices):
+        curr = pb.getJointState(body_id, j)[0]
+        delta = float(ik_targets[k]) - curr
+        out.append(curr + float(np.clip(delta, -step_size, step_size)))
+    return out
+
+
+def yaw_aligned_down_orn(yaw: float) -> Tuple[float, ...]:
+    """바닥을 향한 집게를 월드 z 축 기준 yaw 만큼 회전 (큐브 모서리가 아닌 면을 잡기 위해)."""
+    qz = p.getQuaternionFromEuler([0, 0, yaw])
+    _, q = p.multiplyTransforms([0, 0, 0], qz, [0, 0, 0], DOWN_ORN)
+    return q
+
+
+def cube_grasp_yaw(orn) -> float:
+    """큐브 yaw 를 90도 주기로 접어 [-45, 45] 도 범위로 반환."""
+    yaw = p.getEulerFromQuaternion(orn)[2]
+    return (yaw + math.pi / 4) % (math.pi / 2) - math.pi / 4
+
+
+# ============================================================================
+# 인형뽑기 씬
+# ============================================================================
+@dataclass
+class ObjectSpec:
+    body_id: int
+    size: float          # 큐브: 한 변 길이, 구: 지름 [m]
+    mass: float          # [kg]
+    friction: float      # lateral friction
+    init_pos: np.ndarray
+    color: Tuple[float, float, float, float]
+    shape: str = "cube"
+
+
+@dataclass
+class SceneConfig:
+    # 물체가 놓이는 영역 (로봇 앞쪽)
+    pick_x: Tuple[float, float] = (0.36, 0.64)
+    pick_y: Tuple[float, float] = (-0.34, 0.04)
+    min_separation: float = 0.13      # 물체 중심 간 최소 거리 (집게 손가락이 이웃 물체를 치지 않도록)
+    # 물체 특성 범위
+    size_range: Tuple[float, float] = (0.04, 0.06)
+    mass_range: Tuple[float, float] = (0.05, 0.60)
+    friction_range: Tuple[float, float] = (0.25, 1.0)
+    shape: str = "cube"               # "cube" | "sphere" | "mixed"
+    rolling_friction: float = 0.002   # 구가 바닥에서 끝없이 굴러가지 않도록
+    # 획득 구역 (인형뽑기 배출구 역할을 하는 상자)
+    bin_center: Tuple[float, float] = (0.45, 0.33)
+    bin_inner: float = 0.18           # 안쪽 한 변
+    bin_wall_h: float = 0.06
+    bin_wall_t: float = 0.01
+
+
+# 천장 집게용 씬: 물체 6~10개가 들어가도록 집기 영역과 획득 상자를 넓힘
+GANTRY_SCENE = SceneConfig(
+    pick_x=(0.28, 0.72),        # 유리벽(x=0.15/0.85)과 벌린 발이 닿지 않는 범위
+    pick_y=(-0.40, 0.10),
+    min_separation=0.12,
+    bin_center=(0.50, 0.35),
+    bin_inner=0.26,
+)
+
+PALETTE = [
+    (0.95, 0.35, 0.45, 1), (0.30, 0.65, 0.95, 1), (0.98, 0.80, 0.25, 1),
+    (0.55, 0.85, 0.45, 1), (0.75, 0.50, 0.95, 1), (0.98, 0.55, 0.20, 1),
+    (0.30, 0.85, 0.85, 1), (0.95, 0.55, 0.80, 1), (0.60, 0.45, 0.30, 1), (0.85, 0.85, 0.85, 1),
+]
+
+
+def setup_world(pb, gravity=-10.0, dt=1. / 240.):
+    pb.setAdditionalSearchPath(pybullet_data.getDataPath())
+    pb.setGravity(0, 0, gravity)
+    pb.setTimeStep(dt)
+    plane = pb.loadURDF("plane.urdf")
+    return plane
+
+
+def build_bin(pb, cfg: SceneConfig) -> List[int]:
+    """얇은 벽 4개로 된 상자. 물체를 여기에 넣으면 획득 성공."""
+    cx, cy = cfg.bin_center
+    half_in, t, h = cfg.bin_inner / 2, cfg.bin_wall_t, cfg.bin_wall_h
+    color = [0.15, 0.85, 0.35, 1]
+    walls = []
+    specs = [  # (offset_x, offset_y, half_extent_x, half_extent_y)
+        (half_in + t / 2, 0, t / 2, half_in + t),
+        (-half_in - t / 2, 0, t / 2, half_in + t),
+        (0, half_in + t / 2, half_in + t, t / 2),
+        (0, -half_in - t / 2, half_in + t, t / 2),
+    ]
+    for ox, oy, hx, hy in specs:
+        col = pb.createCollisionShape(p.GEOM_BOX, halfExtents=[hx, hy, h / 2])
+        vis = pb.createVisualShape(p.GEOM_BOX, halfExtents=[hx, hy, h / 2], rgbaColor=color)
+        walls.append(pb.createMultiBody(0, col, vis, [cx + ox, cy + oy, h / 2]))
+    # 바닥 표시 (시각 전용)
+    vis = pb.createVisualShape(p.GEOM_BOX, halfExtents=[half_in, half_in, 0.001], rgbaColor=[0.6, 1.0, 0.6, 0.6])
+    walls.append(pb.createMultiBody(0, -1, vis, [cx, cy, 0.001]))
+    return walls
+
+
+def sample_positions(rng: np.random.Generator, n: int, cfg: SceneConfig,
+                     max_restarts=200, tries_per_layout=300) -> List[np.ndarray]:
+    """겹치지 않는 랜덤 위치 n 개 (rejection sampling, 막히면 배치 전체를 다시 시작)."""
+    for _ in range(max_restarts):
+        pts: List[np.ndarray] = []
+        for _ in range(tries_per_layout):
+            cand = np.array([rng.uniform(*cfg.pick_x), rng.uniform(*cfg.pick_y)])
+            if all(np.linalg.norm(cand - q) >= cfg.min_separation for q in pts):
+                pts.append(cand)
+                if len(pts) == n:
+                    return pts
+    raise RuntimeError(f"{n}개 물체를 겹치지 않게 배치하지 못했습니다. pick 영역/간격을 조정하세요.")
+
+
+def spawn_objects(pb, rng: np.random.Generator, n: int, cfg: SceneConfig,
+                  random_yaw=True) -> List[ObjectSpec]:
+    objs = []
+    for i, xy in enumerate(sample_positions(rng, n, cfg)):
+        size = float(rng.uniform(*cfg.size_range))
+        mass = float(rng.uniform(*cfg.mass_range))
+        fric = float(rng.uniform(*cfg.friction_range))
+        shape = cfg.shape if cfg.shape != "mixed" else ("sphere" if rng.random() < 0.5 else "cube")
+        yaw = float(rng.uniform(-math.pi / 4, math.pi / 4)) if random_yaw else 0.0
+        pos = [float(xy[0]), float(xy[1]), size / 2 + 0.002]
+        color = PALETTE[i % len(PALETTE)]
+        if shape == "sphere":
+            col = pb.createCollisionShape(p.GEOM_SPHERE, radius=size / 2)
+            vis = pb.createVisualShape(p.GEOM_SPHERE, radius=size / 2, rgbaColor=color)
+            body = pb.createMultiBody(mass, col, vis, pos)
+            pb.changeDynamics(body, -1, lateralFriction=fric, spinningFriction=0.001,
+                              rollingFriction=cfg.rolling_friction, restitution=0.1)
+        else:
+            body = pb.loadURDF(CUBE_URDF, pos, p.getQuaternionFromEuler([0, 0, yaw]),
+                               globalScaling=size / CUBE_BASE_SIZE)
+            pb.changeDynamics(body, -1, mass=mass, lateralFriction=fric,
+                              spinningFriction=0.001, rollingFriction=0.0001)
+            pb.changeVisualShape(body, -1, rgbaColor=color)
+        objs.append(ObjectSpec(body, size, mass, fric, np.array(pos), color, shape))
+    return objs
+
+
+# ============================================================================
+# 힘 / 속도 제어기
+# ============================================================================
+class ClawController:
+    """[robot='panda'] 바닥에 고정된 Franka Panda 팔. Panda 집게를 '한 시뮬레이션 스텝씩' 구동하는 제어기.
+
+    - move_step(waypoint, orn, speed): EE 목표점을 speed[m/s] 로 waypoint 쪽으로 전진 + IK + PD
+    - grip(force): 집게 최대 힘 force[N] 로 닫기 (매 스텝 갱신 가능)
+    - release(): 집게 열기
+    """
+
+    def __init__(self, pb, dt=1. / 240., arm_torque=200.0, pos_gain=0.2, vel_gain=1.0,
+                 max_joint_step=0.03, open_force=50.0):
+        self.pb = pb
+        self.dt = dt
+        self.arm_torque = arm_torque
+        self.pos_gain = pos_gain
+        self.vel_gain = vel_gain
+        self.max_joint_step = max_joint_step
+        self.open_force = open_force
+
+        self.panda = pb.loadURDF(PANDA_URDF, [0, 0, 0], useFixedBase=True)
+        self.body = self.panda
+        self.n_fingers = 2
+        # 경로 파라미터 (005 와 동일한 의미; 손(panda_hand) 기준 높이)
+        self.travel_z = 0.30
+        self.grasp_clearance = 0.10   # 물체 중심 + 0.10 = 파지 시 손 높이
+        self.release_z = 0.21
+        self.home = np.array([0.45, 0.0, self.travel_z])
+        self.joints, _ = get_joint_indices_by_type(pb, self.panda)        # 7 arm + 2 finger
+        self.arm_joints = self.joints[:7]
+        self.j_f1 = get_joint_index_by_name(pb, self.panda, "panda_finger_joint1")
+        self.j_f2 = get_joint_index_by_name(pb, self.panda, "panda_finger_joint2")
+        self.eef = get_link_index_by_name(pb, self.panda, "panda_hand")
+        self.grasp_link = get_link_index_by_name(pb, self.panda, "panda_grasptarget")
+        self.finger_links = (self.j_f1, self.j_f2)  # finger joint index == finger link index
+        self.lowers, self.uppers, self.ranges = read_limits(pb, self.panda, self.joints)
+        for j in self.joints:  # 기본 모터 해제 (005 와 동일)
+            pb.setJointMotorControl2(self.panda, j, p.VELOCITY_CONTROL, force=0.0)
+
+        self.rest_pose: Optional[List[float]] = None
+        self.cmd_pos = np.zeros(3)
+        self.cmd_at_target = False
+        self.gripper_closed = False
+        self.grip_force_cmd = 0.0
+
+    # ------------------------------------------------------------------ reset
+    def reset_to(self, home_pos: Sequence[float], orn=DOWN_ORN):
+        """IK 로 home 자세를 구해 관절을 순간이동시킨다 (에피소드 초기화용)."""
+        pb = self.pb
+        neutral = [lo + 0.5 * ra for lo, ra in zip(self.lowers, self.ranges)]
+        neutral[3] = -2.0   # 팔꿈치 접기
+        neutral[5] = 2.0
+        neutral[7] = neutral[8] = 0.04
+        for k, j in enumerate(self.joints):
+            pb.resetJointState(self.panda, j, neutral[k])
+        for _ in range(30):  # IK 반복으로 정확도 향상
+            ik = pb.calculateInverseKinematics(self.panda, self.eef, home_pos, orn,
+                                               lowerLimits=self.lowers, upperLimits=self.uppers,
+                                               jointRanges=self.ranges, restPoses=neutral)
+            for k, j in enumerate(self.arm_joints):
+                pb.resetJointState(self.panda, j, ik[k])
+        self.rest_pose = [pb.getJointState(self.panda, j)[0] for j in self.joints]
+        pb.resetJointState(self.panda, self.j_f1, 0.04)
+        pb.resetJointState(self.panda, self.j_f2, 0.04)
+        self.cmd_pos = self.hand_pos()
+        self._hold_arm(self.rest_pose[:7])
+        self.release()
+
+    # --------------------------------------------------------------- actuation
+    def _hold_arm(self, targets):
+        for k, j in enumerate(self.arm_joints):
+            self.pb.setJointMotorControl2(self.panda, j, p.POSITION_CONTROL, targetPosition=targets[k],
+                                          positionGain=self.pos_gain, velocityGain=self.vel_gain,
+                                          force=self.arm_torque)
+
+    def move_step(self, waypoint: Sequence[float], yaw: float, speed: float, tol=0.01) -> bool:
+        """EE 목표점을 waypoint 쪽으로 speed*dt 만큼 전진시키고 IK 관절 목표를 보낸다.
+        stepSimulation 은 호출하지 않는다 (호출자가 담당). 도착하면 True."""
+        pb = self.pb
+        orn = yaw_aligned_down_orn(yaw)
+        wp = np.asarray(waypoint, dtype=float)
+        d = wp - self.cmd_pos
+        dist = float(np.linalg.norm(d))
+        step = max(speed, 0.0) * self.dt
+        self.cmd_pos = wp.copy() if dist <= step else self.cmd_pos + d / dist * step
+        self.cmd_at_target = dist <= step   # 명령점은 도착 (실제 손은 아직일 수 있음)
+
+        ik = pb.calculateInverseKinematics(self.panda, self.eef, self.cmd_pos.tolist(), orn,
+                                           lowerLimits=self.lowers, upperLimits=self.uppers,
+                                           jointRanges=self.ranges, restPoses=self.rest_pose,
+                                           maxNumIterations=20)
+        targets = smooth_joint_targets(pb, self.panda, self.arm_joints, ik[:7], step_size=self.max_joint_step)
+        self._hold_arm(targets)
+        return dist <= step and np.linalg.norm(self.hand_pos() - wp) < tol
+
+    def hold_position(self, yaw: float):
+        """현재 명령 위치 유지 (집게를 닫거나 열 때)."""
+        self.move_step(self.cmd_pos, yaw, 0.0)
+
+    def grip(self, force: float):
+        self.gripper_closed = True
+        self.grip_force_cmd = float(force)
+        close_gripper(self.pb, self.panda, self.j_f1, self.j_f2, force=force)
+
+    def release(self):
+        self.gripper_closed = False
+        self.grip_force_cmd = 0.0
+        open_gripper(self.pb, self.panda, self.j_f1, self.j_f2, width_each=0.04, force=self.open_force)
+
+    # ----------------------------------------------------------------- sensing
+    def hand_pos(self) -> np.ndarray:
+        return np.array(self.pb.getLinkState(self.panda, self.eef)[4])
+
+    def hand_vel(self) -> np.ndarray:
+        return np.array(self.pb.getLinkState(self.panda, self.eef, computeLinkVelocity=1)[6])
+
+    def grasp_center(self) -> np.ndarray:
+        return np.array(self.pb.getLinkState(self.panda, self.grasp_link)[4])
+
+    def finger_width(self) -> float:
+        return self.pb.getJointState(self.panda, self.j_f1)[0] + self.pb.getJointState(self.panda, self.j_f2)[0]
+
+    def opening(self) -> float:
+        """집게 벌림 정도 (0 = 완전히 닫힘, 1 = 완전히 열림)"""
+        return self.finger_width() / 0.08
+
+    def finger_speed(self) -> float:
+        return abs(self.pb.getJointState(self.panda, self.j_f1)[1]) + abs(self.pb.getJointState(self.panda, self.j_f2)[1])
+
+    def finger_contacts(self, body_id: int) -> Tuple[bool, bool, float]:
+        """(왼손가락 접촉, 오른손가락 접촉, 손가락당 평균 접촉 수직력[N])"""
+        flags, total = [], 0.0
+        for link in self.finger_links:
+            cps = self.pb.getContactPoints(bodyA=self.panda, bodyB=body_id, linkIndexA=link)
+            flags.append(len(cps) > 0)
+            total += sum(c[9] for c in cps)
+        return flags[0], flags[1], total / 2.0
+
+
+# ============================================================================
+# 인형뽑기 기계: 천장 갠트리 + 4발 집게
+# ============================================================================
+CLAW_URDF = "assets/claw_machine/claw_gantry.urdf"
+
+
+@dataclass
+class CabinetConfig:
+    ceiling_h: float = 0.80                     # 갠트리 레일 높이
+    x_range: Tuple[float, float] = (0.15, 0.85)  # 기계 내부 크기
+    y_range: Tuple[float, float] = (-0.50, 0.52)
+    glass: bool = True
+
+
+def build_cabinet(pb, cab: CabinetConfig) -> List[int]:
+    """인형뽑기 기계 외관: 기둥 4개, 천장 레일, 지붕, 반투명 유리벽(충돌 O)."""
+    x0, x1 = cab.x_range
+    y0, y1 = cab.y_range
+    H = cab.ceiling_h
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    hx, hy = (x1 - x0) / 2, (y1 - y0) / 2
+    bodies = []
+
+    def box(half, pos, rgba, collide=True):
+        col = pb.createCollisionShape(p.GEOM_BOX, halfExtents=half) if collide else -1
+        vis = pb.createVisualShape(p.GEOM_BOX, halfExtents=half, rgbaColor=rgba)
+        bodies.append(pb.createMultiBody(0, col, vis, pos))
+
+    frame = [0.85, 0.20, 0.35, 1]   # 기계 프레임 색
+    t = 0.02
+    top = H + 0.10
+    for x in (x0 - t, x1 + t):      # 기둥
+        for y in (y0 - t, y1 + t):
+            box([t, t, top / 2], [x, y, top / 2], frame)
+    box([hx + 2 * t, hy + 2 * t, 0.015], [cx, cy, top + 0.015], [0.95, 0.85, 0.90, 1], collide=False)  # 지붕
+    for y in (y0 + 0.01, y1 - 0.01):  # X 레일 (브리지가 이 위를 달림)
+        box([hx, 0.012, 0.012], [cx, y, H + 0.045], [0.3, 0.3, 0.35, 1], collide=False)
+    box([hx + 2 * t, hy + 2 * t, 0.01], [cx, cy, 0.01], [0.95, 0.90, 0.80, 1], collide=False)  # 바닥판 (시각)
+    if cab.glass:
+        g = [0.7, 0.85, 1.0, 0.12]
+        box([0.003, hy, H / 2], [x0, cy, H / 2], g)
+        box([0.003, hy, H / 2], [x1, cy, H / 2], g)
+        box([hx, 0.003, H / 2], [cx, y0, H / 2], g)
+        box([hx, 0.003, H / 2], [cx, y1, H / 2], g)
+    return bodies
+
+
+class GantryClaw:
+    """[robot='gantry'] 천장 레일에 매달려 위에서 내려오는 인형뽑기 집게.
+
+    - 이동: x / y / z 직동 관절에 목표 위치를 직접 지정 (직교좌표 로봇이라 IK 불필요).
+      ClawController 와 똑같이 명령점을 speed*dt 만큼 전진시키는 방식으로 속도를 제어한다.
+    - 집게: 4개의 회전 발. 모터 최대 토크 = F * lever 로 주면 발 하나당 접촉력 ~= F [N].
+    """
+
+    def __init__(self, pb, dt=1. / 240., cabinet: Optional[CabinetConfig] = None,
+                 gantry_force=400.0, pos_gain=0.3, vel_gain=1.0, open_force=3.0):
+        self.pb = pb
+        self.dt = dt
+        self.cab = cabinet or CabinetConfig()
+        self.gantry_force = gantry_force
+        self.pos_gain = pos_gain
+        self.vel_gain = vel_gain
+        self.open_torque = open_force
+        H = self.cab.ceiling_h
+
+        self.body = pb.loadURDF(CLAW_URDF, [0, 0, H], useFixedBase=True)
+        self.jx = get_joint_index_by_name(pb, self.body, "gantry_x")
+        self.jy = get_joint_index_by_name(pb, self.body, "gantry_y")
+        self.jz = get_joint_index_by_name(pb, self.body, "gantry_z")
+        self.jyaw = get_joint_index_by_name(pb, self.body, "claw_yaw")
+        self.prongs = [get_joint_index_by_name(pb, self.body, f"prong_joint_{k}") for k in range(4)]
+        self.head = get_link_index_by_name(pb, self.body, "claw_head")
+        self.grasp_link = get_link_index_by_name(pb, self.body, "grasp_point")
+        self.carriage = get_link_index_by_name(pb, self.body, "y_carriage")
+        for j in range(pb.getNumJoints(self.body)):
+            pb.setJointMotorControl2(self.body, j, p.VELOCITY_CONTROL, force=0.0)
+        self.z_lo, self.z_hi = pb.getJointInfo(self.body, self.jz)[8:10]
+        self.prong_open, self.prong_close = 0.32, -0.50   # 벌림 각도: 이웃 물체를 치지 않도록 작게
+        self.lever = 0.095   # 발 회전축 ~ 접촉점 거리 [m]
+
+        self.n_fingers = 4
+        # 경로 파라미터 (집게 머리(claw_head) 기준 높이)
+        self.travel_z = 0.42          # 이동 높이: 발 끝이 물체/상자 벽보다 충분히 위
+        self.grasp_clearance = 0.12   # 물체 중심 + 0.12 = 파지 시 머리 높이 (발 끝 ~= 물체 중심 약간 아래)
+        self.release_z = 0.25
+        self.home = np.array([0.50, -0.10, self.travel_z])
+
+        self.cmd_pos = np.zeros(3)
+        self.cmd_yaw = 0.0
+        self.cmd_at_target = False
+        self.gripper_closed = False
+        self.grip_force_cmd = 0.0
+
+    # ------------------------------------------------------------------ helpers
+    def _joint_targets(self, pos, yaw):
+        H = self.cab.ceiling_h
+        tz = float(np.clip(pos[2] - H, self.z_lo, self.z_hi))
+        for j, tgt in ((self.jx, pos[0]), (self.jy, pos[1]), (self.jz, tz)):
+            self.pb.setJointMotorControl2(self.body, j, p.POSITION_CONTROL, targetPosition=float(tgt),
+                                          positionGain=self.pos_gain, velocityGain=self.vel_gain,
+                                          force=self.gantry_force)
+        self.pb.setJointMotorControl2(self.body, self.jyaw, p.POSITION_CONTROL, targetPosition=float(yaw),
+                                      positionGain=0.3, velocityGain=1.0, force=20.0)
+
+    def _set_prongs(self, target, torque):
+        for j in self.prongs:
+            self.pb.setJointMotorControl2(self.body, j, p.POSITION_CONTROL, targetPosition=target,
+                                          positionGain=0.05, velocityGain=0.5, force=torque)
+
+    # ------------------------------------------------------------------ reset
+    def reset_to(self, home_pos: Sequence[float]):
+        pb, H = self.pb, self.cab.ceiling_h
+        for j, v in ((self.jx, home_pos[0]), (self.jy, home_pos[1]), (self.jz, home_pos[2] - H), (self.jyaw, 0.0)):
+            pb.resetJointState(self.body, j, v)
+        for j in self.prongs:
+            pb.resetJointState(self.body, j, self.prong_open)
+        self.cmd_pos = np.array(home_pos, dtype=float)
+        self.cmd_yaw = 0.0
+        self._joint_targets(self.cmd_pos, 0.0)
+        self.release()
+
+    # --------------------------------------------------------------- actuation
+    def move_step(self, waypoint: Sequence[float], yaw: float, speed: float, tol=0.01) -> bool:
+        wp = np.asarray(waypoint, dtype=float)
+        d = wp - self.cmd_pos
+        dist = float(np.linalg.norm(d))
+        step = max(speed, 0.0) * self.dt
+        self.cmd_pos = wp.copy() if dist <= step else self.cmd_pos + d / dist * step
+        self.cmd_at_target = dist <= step
+        self.cmd_yaw = float(yaw)
+        self._joint_targets(self.cmd_pos, self.cmd_yaw)
+        return dist <= step and np.linalg.norm(self.hand_pos() - wp) < tol
+
+    def hold_position(self, yaw: float):
+        self.move_step(self.cmd_pos, yaw, 0.0)
+
+    def grip(self, force: float):
+        """force [N] = 발 하나가 물체를 누르는 최대 힘 -> 모터 최대 토크 = force * lever."""
+        self.gripper_closed = True
+        self.grip_force_cmd = float(force)
+        self._set_prongs(self.prong_close, force * self.lever)
+
+    def release(self):
+        self.gripper_closed = False
+        self.grip_force_cmd = 0.0
+        self._set_prongs(self.prong_open, self.open_torque)
+
+    # ----------------------------------------------------------------- sensing
+    def hand_pos(self) -> np.ndarray:
+        return np.array(self.pb.getLinkState(self.body, self.head)[4])
+
+    def hand_vel(self) -> np.ndarray:
+        return np.array(self.pb.getLinkState(self.body, self.head, computeLinkVelocity=1)[6])
+
+    def carriage_pos(self) -> np.ndarray:
+        return np.array(self.pb.getLinkState(self.body, self.carriage)[4])
+
+    def grasp_center(self) -> np.ndarray:
+        return np.array(self.pb.getLinkState(self.body, self.grasp_link)[4])
+
+    def opening(self) -> float:
+        a = np.mean([self.pb.getJointState(self.body, j)[0] for j in self.prongs])
+        return float((a - self.prong_close) / (self.prong_open - self.prong_close))
+
+    def finger_speed(self) -> float:
+        return float(sum(abs(self.pb.getJointState(self.body, j)[1]) for j in self.prongs) * self.lever)
+
+    def finger_contacts(self, body_id: int) -> Tuple[bool, bool, float]:
+        """(발 0/2 쌍 접촉, 발 1/3 쌍 접촉, 발 하나당 평균 접촉 수직력[N])"""
+        hits, total = [], 0.0
+        for j in self.prongs:
+            cps = self.pb.getContactPoints(bodyA=self.body, bodyB=body_id, linkIndexA=j)
+            hits.append(len(cps) > 0)
+            total += sum(c[9] for c in cps)
+        return (hits[0] or hits[2]), (hits[1] or hits[3]), total / self.n_fingers

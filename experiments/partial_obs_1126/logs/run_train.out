@@ -1,0 +1,16 @@
+train done hist_v s0 21:56 [hist_v_s0] total 23.2 min
+train done history s0 21:56 [history_s0] total 23.3 min
+train done full s0 21:56 [full_s0] total 23.4 min
+train done partial s0 21:56 [partial_s0] total 23.7 min
+train done grasp s0 22:18 [grasp_s0] total 22.8 min
+train done full s1 22:19 [full_s1] total 23.3 min
+train done history s1 22:19 [history_s1] total 23.2 min
+train done partial s1 22:19 [partial_s1] total 23.6 min
+train done hist_v s1 22:41 [hist_v_s1] total 23.0 min
+train done grasp s1 22:42 [grasp_s1] total 22.9 min
+train done full s2 22:43 [full_s2] total 23.3 min
+train done partial s2 22:43 [partial_s2] total 23.4 min
+train done history s2 23:01 [history_s2] total 19.7 min
+train done hist_v s2 23:01 [hist_v_s2] total 19.5 min
+train done grasp s2 23:02 [grasp_s2] total 19.0 min
+TRAIN ALL DONE 2026. 11. 26. (목) 23:02:11 KST

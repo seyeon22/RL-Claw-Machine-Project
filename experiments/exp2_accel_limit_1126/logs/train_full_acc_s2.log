@@ -1,0 +1,51 @@
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=   1868] return=   5.16  success=0.72  drops=0.74  time=  3.6s  force=  4.0N
+[ep   100 | t=   3704] return=   7.81  success=0.76  drops=0.56  time=  3.7s  force=  4.0N
+[ep   150 | t=   5660] return=  10.00  success=0.86  drops=0.54  time=  3.8s  force=  4.0N
+[ep   200 | t=   7300] return=   9.44  success=0.78  drops=0.48  time=  3.3s  force=  4.0N
+[ep   250 | t=   8976] return=  13.05  success=0.88  drops=0.32  time=  3.3s  force=  4.0N
+[ep   300 | t=  10616] return=  11.79  success=0.84  drops=0.36  time=  3.2s  force=  4.0N
+[ep   350 | t=  12312] return=  11.60  success=0.86  drops=0.42  time=  3.3s  force=  4.0N
+[ep   400 | t=  14088] return=   6.30  success=0.74  drops=0.68  time=  3.5s  force=  4.0N
+[ep   450 | t=  15656] return=  11.57  success=0.84  drops=0.40  time=  3.1s  force=  4.0N
+[ep   500 | t=  17256] return=   4.89  success=0.70  drops=0.78  time=  3.2s  force=  4.0N
+[ep   550 | t=  18984] return=  11.65  success=0.86  drops=0.42  time=  3.3s  force=  4.0N
+[ep   600 | t=  20516] return=  14.06  success=0.90  drops=0.28  time=  3.1s  force=  4.0N
+[ep   650 | t=  22104] return=  13.98  success=0.90  drops=0.28  time=  3.2s  force=  4.0N
+[ep   700 | t=  23640] return=  12.17  success=0.84  drops=0.36  time=  3.0s  force=  4.0N
+[ep   750 | t=  25300] return=  11.10  success=0.86  drops=0.48  time=  3.3s  force=  4.0N
+[ep   800 | t=  26940] return=  11.91  success=0.84  drops=0.36  time=  3.2s  force=  4.0N
+[ep   850 | t=  28556] return=   9.29  success=0.80  drops=0.54  time=  3.1s  force=  4.0N
+[full_acc_s2] stage 1 done in 1.1 min -> experiments/exp2_accel_limit_1126/models/full_acc_s2_1obj.zip
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=  45052] return=  88.88  success=0.86  drops=3.12  time= 29.1s  force=  4.0N
+[ep   100 | t=  59012] return=  98.18  success=0.86  drops=3.12  time= 28.1s  force=  4.0N
+[ep   150 | t=  72452] return= 106.68  success=0.89  drops=2.54  time= 27.0s  force=  4.0N
+[ep   200 | t=  85384] return=  95.17  success=0.86  drops=2.92  time= 25.8s  force=  4.0N
+[ep   250 | t=  98960] return=  98.31  success=0.87  drops=3.00  time= 26.7s  force=  4.0N
+[ep   300 | t= 111716] return= 104.78  success=0.89  drops=2.60  time= 25.8s  force=  4.0N
+[ep   350 | t= 124580] return= 105.71  success=0.87  drops=2.60  time= 25.6s  force=  4.0N
+[ep   400 | t= 137940] return=  98.15  success=0.85  drops=3.16  time= 26.4s  force=  4.0N
+[ep   450 | t= 151636] return=  94.12  success=0.84  drops=3.54  time= 27.3s  force=  4.0N
+[ep   500 | t= 164888] return= 108.53  success=0.89  drops=2.68  time= 26.6s  force=  4.0N
+[ep   550 | t= 177600] return= 100.70  success=0.88  drops=2.72  time= 25.4s  force=  4.0N
+[ep   600 | t= 191228] return= 109.96  success=0.88  drops=2.72  time= 26.8s  force=  4.0N
+[ep   650 | t= 204320] return=  99.85  success=0.86  drops=2.94  time= 26.6s  force=  4.0N
+[ep   700 | t= 217796] return= 113.24  success=0.90  drops=2.46  time= 26.6s  force=  4.0N
+[ep   750 | t= 230356] return= 107.58  success=0.89  drops=2.22  time= 25.3s  force=  4.0N
+[ep   800 | t= 242592] return= 115.00  success=0.91  drops=1.92  time= 24.9s  force=  4.0N
+[ep   850 | t= 255268] return=  99.79  success=0.86  drops=2.56  time= 25.0s  force=  4.0N
+[ep   900 | t= 268068] return= 108.38  success=0.90  drops=2.36  time= 25.4s  force=  4.0N
+[ep   950 | t= 280436] return= 107.13  success=0.89  drops=2.24  time= 24.9s  force=  4.0N
+[ep  1000 | t= 294008] return= 108.75  success=0.90  drops=2.56  time= 26.8s  force=  4.0N
+[ep  1050 | t= 306732] return= 111.00  success=0.88  drops=2.50  time= 26.0s  force=  4.0N
+[ep  1100 | t= 319380] return= 101.63  success=0.89  drops=2.44  time= 24.5s  force=  4.0N
+[full_acc_s2] stage 2 done in 13.4 min -> experiments/exp2_accel_limit_1126/models/full_acc_s2.zip
+[full_acc_s2] total 14.6 min

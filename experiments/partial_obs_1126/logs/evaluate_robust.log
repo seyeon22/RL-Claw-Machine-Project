@@ -1,0 +1,43 @@
+  2220/22200 episodes
+  4440/22200 episodes
+  6660/22200 episodes
+  8880/22200 episodes
+  11100/22200 episodes
+  13320/22200 episodes
+  15540/22200 episodes
+  17760/22200 episodes
+  19980/22200 episodes
+  22200/22200 episodes
+cond                    A noise=0mm  A noise=2.5mm  A noise=5mm  A noise=10mm  A noise=20mm
+group                                                                                      
+Rule (F=6 + schedule)         115.1          115.0        115.4         115.0         115.4
+Rule + reactive               114.9          114.7        114.8         106.3          50.7
+Rule + servo                  125.6          124.6        123.5         120.6         103.7
+SAC-Full (oracle)               NaN            NaN          NaN           NaN           NaN
+SAC-Grasp                     123.0          122.5        121.3         118.4         105.0
+SAC-History                   117.2          116.1        114.8         112.3         106.1
+SAC-History speed-only        116.6          115.9        115.3         113.4         104.6
+SAC-Partial                   115.7          115.6        115.3         114.8         105.1 
+
+cond                    B delay=0ms  B delay=25ms  B delay=50ms  B delay=100ms  B delay=200ms
+group                                                                                        
+Rule (F=6 + schedule)         115.4         114.7         115.0          115.0          114.8
+Rule + reactive               115.1         114.9         115.0           93.0           56.9
+Rule + servo                  123.6         123.6         123.8          123.9          123.8
+SAC-Full (oracle)               NaN           NaN           NaN            NaN            NaN
+SAC-Grasp                     112.5         118.9         121.4          106.3           88.2
+SAC-History                   107.7         112.0         115.2          101.8           85.0
+SAC-History speed-only        115.2         115.8         114.9          102.6           77.1
+SAC-Partial                   110.9         113.3         115.7          105.4           44.7 
+
+cond                    C shock=none  C shock=10-25  C shock=25-35  C shock=35-45
+group                                                                            
+Rule (F=6 + schedule)          115.8          114.9          102.3           90.1
+Rule + reactive                116.0          114.9          102.1           89.4
+Rule + servo                   127.0          124.1          113.2           99.2
+SAC-Full (oracle)              123.8          120.1          109.9           95.5
+SAC-Grasp                      125.2          121.4          112.3           99.1
+SAC-History                    119.0          115.3          106.1           95.7
+SAC-History speed-only         117.4          115.2          103.3           89.7
+SAC-Partial                    118.7          115.7          102.9           91.3 
+

@@ -1,0 +1,50 @@
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=   1808] return=  -5.23  success=0.52  drops=1.38  time=  3.5s  force=  4.0N
+[ep   100 | t=   3664] return=  -4.32  success=0.52  drops=1.28  time=  3.6s  force=  4.0N
+[ep   150 | t=   5388] return=   1.67  success=0.64  drops=0.96  time=  3.5s  force=  4.0N
+[ep   200 | t=   7012] return=   2.87  success=0.64  drops=0.86  time=  3.3s  force=  4.0N
+[ep   250 | t=   8760] return=   1.33  success=0.62  drops=0.94  time=  3.5s  force=  4.0N
+[ep   300 | t=  10520] return=   4.59  success=0.68  drops=0.74  time=  3.4s  force=  4.0N
+[ep   350 | t=  12324] return=   8.27  success=0.82  drops=0.64  time=  3.6s  force=  4.0N
+[ep   400 | t=  14356] return=   1.89  success=0.68  drops=0.96  time=  4.0s  force=  4.0N
+[ep   450 | t=  16244] return=  11.09  success=0.84  drops=0.40  time=  3.6s  force=  4.0N
+[ep   500 | t=  18000] return=   9.07  success=0.78  drops=0.50  time=  3.5s  force=  4.0N
+[ep   550 | t=  19768] return=  12.88  success=0.88  drops=0.32  time=  3.5s  force=  4.0N
+[ep   600 | t=  21476] return=  13.00  success=0.88  drops=0.32  time=  3.4s  force=  4.0N
+[ep   650 | t=  23144] return=  13.71  success=0.88  drops=0.26  time=  3.3s  force=  4.0N
+[ep   700 | t=  24784] return=   9.92  success=0.78  drops=0.44  time=  3.2s  force=  4.0N
+[ep   750 | t=  26544] return=   7.74  success=0.78  drops=0.64  time=  3.5s  force=  4.0N
+[ep   800 | t=  28220] return=  11.31  success=0.84  drops=0.42  time=  3.3s  force=  4.0N
+[ep   850 | t=  29840] return=  13.72  success=0.90  drops=0.30  time=  3.2s  force=  4.0N
+[full_s1] stage 1 done in 2.9 min -> experiments/exp1_state_ablation_1126/models/full_s1_1obj.zip
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=  47556] return=  95.37  success=0.86  drops=2.36  time= 33.8s  force=  4.0N
+[ep   100 | t=  61764] return= 104.34  success=0.88  drops=2.30  time= 29.1s  force=  4.0N
+[ep   150 | t=  76048] return= 111.47  success=0.91  drops=2.16  time= 28.4s  force=  4.0N
+[ep   200 | t=  90176] return= 100.68  success=0.87  drops=2.54  time= 27.7s  force=  4.0N
+[ep   250 | t= 103984] return= 104.67  success=0.90  drops=2.28  time= 27.3s  force=  4.0N
+[ep   300 | t= 117504] return= 116.03  success=0.93  drops=1.68  time= 27.1s  force=  4.0N
+[ep   350 | t= 131296] return= 116.95  success=0.91  drops=1.86  time= 27.4s  force=  4.0N
+[ep   400 | t= 145728] return= 123.60  success=0.91  drops=1.86  time= 29.3s  force=  4.0N
+[ep   450 | t= 159072] return= 109.18  success=0.90  drops=2.10  time= 26.9s  force=  4.0N
+[ep   500 | t= 172388] return=  98.87  success=0.87  drops=2.30  time= 25.8s  force=  4.0N
+[ep   550 | t= 185944] return= 106.44  success=0.89  drops=2.48  time= 27.8s  force=  4.0N
+[ep   600 | t= 198532] return= 111.92  success=0.92  drops=1.70  time= 25.8s  force=  4.0N
+[ep   650 | t= 213052] return= 111.62  success=0.90  drops=2.34  time= 27.9s  force=  4.0N
+[ep   700 | t= 226648] return= 103.21  success=0.88  drops=2.66  time= 27.5s  force=  4.0N
+[ep   750 | t= 239968] return= 116.33  success=0.92  drops=1.76  time= 26.1s  force=  4.0N
+[ep   800 | t= 253676] return= 116.12  success=0.90  drops=2.20  time= 27.9s  force=  4.0N
+[ep   850 | t= 267344] return= 100.99  success=0.88  drops=2.70  time= 26.8s  force=  4.0N
+[ep   900 | t= 281344] return= 114.00  success=0.90  drops=2.18  time= 28.0s  force=  4.0N
+[ep   950 | t= 295020] return= 115.43  success=0.92  drops=2.20  time= 27.7s  force=  4.0N
+[ep  1000 | t= 308348] return= 112.90  success=0.90  drops=1.96  time= 26.3s  force=  4.0N
+[ep  1050 | t= 321236] return= 113.66  success=0.91  drops=1.64  time= 25.7s  force=  4.0N
+[full_s1] stage 2 done in 28.3 min -> experiments/exp1_state_ablation_1126/models/full_s1.zip
+[full_s1] total 31.3 min

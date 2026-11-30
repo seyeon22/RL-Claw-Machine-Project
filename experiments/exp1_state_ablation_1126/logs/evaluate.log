@@ -1,0 +1,78 @@
+pybullet build time: Jan 29 2025 23:16:28
+models: [0, 1, 2] [0, 1, 2]
+  320/3200 episodes
+  640/3200 episodes
+  960/3200 episodes
+  1280/3200 episodes
+  1600/3200 episodes
+  1920/3200 episodes
+  2240/3200 episodes
+  2560/3200 episodes
+  2880/3200 episodes
+  3200/3200 episodes
+best smoothing (tuning seeds): {'mimic_full_s0': (0.1, 1.0, 106.7312500000004), 'mimic_full_s1': (0.1, 1.0, 103.08725000000038), 'mimic_full_s2': (0.1, 1.0, 102.42041666666708), 'schedule': (1.0, 1.0, 99.924416666667)}
+  190/1900 episodes
+  380/1900 episodes
+  570/1900 episodes
+  760/1900 episodes
+  950/1900 episodes
+  1140/1900 episodes
+  1330/1900 episodes
+  1520/1900 episodes
+  1710/1900 episodes
+  1900/1900 episodes
+                           return  return_se  success  drops   time  pushes  carries
+label                                                                               
+SAC-Full s1                111.78       3.96     0.92   2.06  25.16    5.04     9.18
+SAC-Full s2                109.87       3.96     0.92   2.04  28.75    6.31     9.22
+SAC-Full s0                109.45       3.94     0.92   2.12  27.11    5.80     9.24
+(ref) old sac_push         107.46       3.93     0.91   2.03  29.38    6.14     9.12
+Mimic(SAC-Full s2) smooth  101.23       4.12     0.90   2.42  28.85    6.22     9.36
+Mimic(SAC-Full s0) smooth   99.20       4.16     0.88   2.47  27.78    5.79     9.29
+Mimic(SAC-Full s2) raw      97.79       4.19     0.89   2.70  27.91    5.99     9.57
+Mimic(SAC-Full s0) raw      97.76       4.18     0.88   2.64  26.68    5.60     9.46
+Schedule rule (tuned)       95.91       4.53     0.87   2.91  24.45    5.07     9.67
+Schedule rule + smooth      95.71       4.52     0.87   2.91  24.45    5.08     9.66
+Mimic(SAC-Full s1) smooth   94.23       4.50     0.85   2.73  26.29    5.26     9.37
+Reactive rule (tuned)       93.45       4.52     0.86   2.99  24.51    5.22     9.66
+Mimic(SAC-Full s1) raw      91.54       4.94     0.84   2.92  24.36    4.86     9.46
+SAC-Phase s0                91.16       4.53     0.85   3.06  25.84    5.80     9.70
+SAC-Phase s2                89.15       4.76     0.85   3.21  26.05    5.70     9.71
+SAC-Phase s1                88.92       4.65     0.85   3.16  25.76    5.57     9.72
+Empty 1.0 / carry 0.2       71.19       4.59     0.88   3.39  46.33    7.97    10.21
+Oracle rule *               62.05       5.81     0.80   5.00  26.41    4.80    11.21
+Fixed v=0.2                 53.60       4.42     0.91   2.78  73.98    8.14     9.80
+
+[seed-averaged]
+                          mean   std  n_seeds  success_rate  drops  sim_time  pushes  carries
+group                                                                                        
+SAC-Full                110.37  1.24        3          0.92   2.07     27.01    5.72     9.21
+(ref) old sac_push      107.46   NaN        1          0.91   2.03     29.38    6.14     9.12
+Mimic smooth             98.22  3.60        3          0.88   2.54     27.64    5.76     9.34
+Schedule rule (tuned)    95.91   NaN        1          0.87   2.91     24.45    5.07     9.67
+Schedule rule + smooth   95.71   NaN        1          0.87   2.91     24.45    5.08     9.66
+Mimic raw                95.69  3.60        3          0.87   2.75     26.32    5.48     9.50
+Reactive rule (tuned)    93.45   NaN        1          0.86   2.99     24.51    5.22     9.66
+SAC-Phase                89.74  1.23        3          0.85   3.14     25.88    5.69     9.71
+Empty 1.0 / carry 0.2    71.19   NaN        1          0.88   3.39     46.33    7.97    10.21
+Oracle rule *            62.05   NaN        1          0.80   5.00     26.41    4.80    11.21
+Fixed v=0.2              53.60   NaN        1          0.91   2.78     73.98    8.14     9.80
+
+[paired differences, 95% CI]
+                         a                          b   diff  ci_lo  ci_hi    n
+0              SAC-Full s0               SAC-Phase s0  18.28  11.63  24.94  100
+1              SAC-Full s0     Mimic(SAC-Full s0) raw  11.69   6.67  16.72  100
+2              SAC-Full s0  Mimic(SAC-Full s0) smooth  10.25   5.88  14.61  100
+3              SAC-Full s0      Schedule rule (tuned)  13.54   7.47  19.61  100
+4             SAC-Phase s0      Schedule rule (tuned)  -4.74 -10.86   1.37  100
+5              SAC-Full s1               SAC-Phase s1  22.86  16.33  29.39  100
+6              SAC-Full s1     Mimic(SAC-Full s1) raw  20.24  13.87  26.62  100
+7              SAC-Full s1  Mimic(SAC-Full s1) smooth  17.55  11.26  23.85  100
+8              SAC-Full s1      Schedule rule (tuned)  15.88   9.74  22.02  100
+9             SAC-Phase s1      Schedule rule (tuned)  -6.99 -12.41  -1.56  100
+10             SAC-Full s2               SAC-Phase s2  20.73  14.25  27.20  100
+11             SAC-Full s2     Mimic(SAC-Full s2) raw  12.09   6.85  17.33  100
+12             SAC-Full s2  Mimic(SAC-Full s2) smooth   8.64   3.74  13.54  100
+13             SAC-Full s2      Schedule rule (tuned)  13.97   7.79  20.14  100
+14            SAC-Phase s2      Schedule rule (tuned)  -6.76 -12.63  -0.89  100
+15  Schedule rule + smooth      Schedule rule (tuned)  -0.20  -1.54   1.14  100

@@ -1,0 +1,52 @@
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=   1876] return=   1.91  success=0.64  drops=0.90  time=  3.6s  force=  4.0N
+[ep   100 | t=   3736] return=   6.95  success=0.76  drops=0.64  time=  3.7s  force=  4.0N
+[ep   150 | t=   5524] return=   7.31  success=0.76  drops=0.62  time=  3.5s  force=  4.0N
+[ep   200 | t=   7192] return=  11.81  success=0.86  drops=0.40  time=  3.3s  force=  4.0N
+[ep   250 | t=   8956] return=   9.26  success=0.82  drops=0.56  time=  3.5s  force=  4.0N
+[ep   300 | t=  10736] return=   6.78  success=0.76  drops=0.68  time=  3.6s  force=  4.0N
+[ep   350 | t=  12436] return=   9.59  success=0.78  drops=0.46  time=  3.3s  force=  4.0N
+[ep   400 | t=  14188] return=   6.66  success=0.76  drops=0.70  time=  3.5s  force=  4.0N
+[ep   450 | t=  15932] return=   7.60  success=0.74  drops=0.58  time=  3.4s  force=  4.0N
+[ep   500 | t=  17596] return=   7.94  success=0.76  drops=0.58  time=  3.4s  force=  4.0N
+[ep   550 | t=  19252] return=  13.48  success=0.88  drops=0.28  time=  3.2s  force=  4.0N
+[ep   600 | t=  20904] return=   7.59  success=0.78  drops=0.66  time=  3.2s  force=  4.0N
+[ep   650 | t=  22496] return=  10.69  success=0.82  drops=0.44  time=  3.2s  force=  4.0N
+[ep   700 | t=  24056] return=  11.81  success=0.84  drops=0.38  time=  3.1s  force=  4.0N
+[ep   750 | t=  25612] return=  13.89  success=0.90  drops=0.30  time=  3.1s  force=  4.0N
+[ep   800 | t=  27264] return=   8.47  success=0.82  drops=0.64  time=  3.3s  force=  4.0N
+[ep   850 | t=  28744] return=  11.16  success=0.80  drops=0.38  time=  2.9s  force=  4.0N
+[full_acc_s0] stage 1 done in 1.2 min -> experiments/exp2_accel_limit_1126/models/full_acc_s0_1obj.zip
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=  44604] return=  86.35  success=0.84  drops=3.68  time= 28.2s  force=  4.0N
+[ep   100 | t=  57500] return= 103.82  success=0.89  drops=2.74  time= 25.7s  force=  4.0N
+[ep   150 | t=  71084] return= 103.79  success=0.86  drops=2.92  time= 26.9s  force=  4.0N
+[ep   200 | t=  84116] return= 106.69  success=0.88  drops=2.48  time= 26.2s  force=  4.0N
+[ep   250 | t=  97252] return= 100.21  success=0.87  drops=2.90  time= 26.7s  force=  4.0N
+[ep   300 | t= 109872] return=  93.15  success=0.85  drops=3.00  time= 25.1s  force=  4.0N
+[ep   350 | t= 122788] return= 103.15  success=0.88  drops=2.80  time= 25.9s  force=  4.0N
+[ep   400 | t= 135524] return= 101.06  success=0.88  drops=2.58  time= 24.9s  force=  4.0N
+[ep   450 | t= 148000] return= 110.69  success=0.90  drops=2.16  time= 25.0s  force=  4.0N
+[ep   500 | t= 161024] return= 110.84  success=0.89  drops=2.44  time= 25.8s  force=  4.0N
+[ep   550 | t= 173064] return=  90.13  success=0.84  drops=3.16  time= 24.4s  force=  4.0N
+[ep   600 | t= 185312] return=  98.27  success=0.87  drops=2.84  time= 24.5s  force=  4.0N
+[ep   650 | t= 198016] return= 106.64  success=0.88  drops=2.40  time= 24.8s  force=  4.0N
+[ep   700 | t= 210560] return=  97.73  success=0.87  drops=3.06  time= 25.5s  force=  4.0N
+[ep   750 | t= 223092] return=  96.83  success=0.86  drops=2.96  time= 25.4s  force=  4.0N
+[ep   800 | t= 236108] return= 104.05  success=0.87  drops=2.76  time= 25.8s  force=  4.0N
+[ep   850 | t= 248776] return=  93.64  success=0.85  drops=2.94  time= 25.0s  force=  4.0N
+[ep   900 | t= 261852] return= 102.71  success=0.87  drops=2.92  time= 26.0s  force=  4.0N
+[ep   950 | t= 274776] return= 108.32  success=0.88  drops=2.48  time= 25.6s  force=  4.0N
+[ep  1000 | t= 287204] return=  97.85  success=0.86  drops=2.80  time= 25.5s  force=  4.0N
+[ep  1050 | t= 299964] return= 115.91  success=0.92  drops=2.08  time= 25.4s  force=  4.0N
+[ep  1100 | t= 312844] return= 105.42  success=0.89  drops=2.60  time= 25.1s  force=  4.0N
+[ep  1150 | t= 324716] return=  97.58  success=0.87  drops=2.58  time= 24.3s  force=  4.0N
+[full_acc_s0] stage 2 done in 17.2 min -> experiments/exp2_accel_limit_1126/models/full_acc_s0.zip
+[full_acc_s0] total 18.5 min

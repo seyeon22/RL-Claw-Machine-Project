@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 대용량 학습 캐시
+cache_*.traj.jsonl
+
+# RL 학습 모델
+*.zip
+
+# 중간 체크포인트
+*_checkpoints/

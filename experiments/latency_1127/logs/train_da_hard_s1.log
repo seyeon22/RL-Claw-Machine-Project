@@ -1,0 +1,56 @@
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=   1988] return=  -4.10  success=0.58  drops=1.02  time=  3.7s  force=  5.4N
+[ep   100 | t=   3852] return=  -8.09  success=0.50  drops=1.22  time=  3.8s  force=  5.8N
+[ep   150 | t=   5612] return=   3.01  success=0.76  drops=0.58  time=  3.4s  force=  6.6N
+[ep   200 | t=   7248] return=   8.26  success=0.84  drops=0.24  time=  3.2s  force=  6.8N
+[ep   250 | t=   8976] return=   8.73  success=0.92  drops=0.30  time=  3.4s  force=  7.0N
+[ep   300 | t=  10748] return=   4.53  success=0.80  drops=0.50  time=  3.5s  force=  6.8N
+[ep   350 | t=  12576] return=   9.17  success=0.92  drops=0.24  time=  3.6s  force=  7.1N
+[ep   400 | t=  14420] return=   7.72  success=0.90  drops=0.32  time=  3.6s  force=  7.1N
+[ep   450 | t=  16256] return=   9.15  success=0.92  drops=0.24  time=  3.6s  force=  7.0N
+[ep   500 | t=  17952] return=  10.91  success=0.94  drops=0.12  time=  3.4s  force=  7.1N
+[ep   550 | t=  19604] return=  11.00  success=0.94  drops=0.16  time=  3.3s  force=  6.9N
+[ep   600 | t=  21268] return=   9.08  success=0.90  drops=0.28  time=  3.3s  force=  6.8N
+[ep   650 | t=  22852] return=   5.37  success=0.78  drops=0.46  time=  3.0s  force=  6.7N
+[ep   700 | t=  24392] return=   9.14  success=0.88  drops=0.30  time=  3.1s  force=  6.4N
+[ep   750 | t=  25880] return=   8.32  success=0.82  drops=0.30  time=  2.9s  force=  6.3N
+[ep   800 | t=  27408] return=  12.16  success=0.94  drops=0.14  time=  3.0s  force=  6.4N
+[ep   850 | t=  29012] return=   9.72  success=0.92  drops=0.30  time=  3.2s  force=  6.4N
+[da_hard_s1] stage 1 done in 2.8 min -> /home/seyeon/school/semester2/RL/PyBullet-Tutorial-main/experiments/latency_1127/models/da_hard_s1_1obj.zip
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=  43696] return=  92.13  success=0.91  drops=1.48  time= 26.7s  force=  6.5N
+[ep   100 | t=  55352] return= 101.58  success=0.93  drops=1.30  time= 23.6s  force=  6.4N
+[ep   150 | t=  66844] return= 109.62  success=0.95  drops=0.78  time= 22.3s  force=  6.6N
+[ep   200 | t=  77428] return= 107.94  success=0.96  drops=0.72  time= 21.4s  force=  6.9N
+[ep   250 | t=  87796] return= 109.26  success=0.95  drops=0.72  time= 21.0s  force=  6.7N
+[ep   300 | t=  98876] return= 114.82  success=0.95  drops=0.78  time= 21.9s  force=  6.6N
+[ep   350 | t= 109864] return= 114.79  success=0.95  drops=0.72  time= 21.6s  force=  6.5N
+[ep   400 | t= 120796] return= 114.44  success=0.95  drops=0.70  time= 21.8s  force=  6.7N
+[ep   450 | t= 131512] return= 111.55  success=0.95  drops=0.88  time= 21.7s  force=  6.7N
+[ep   500 | t= 142132] return= 115.43  success=0.96  drops=0.50  time= 21.1s  force=  6.8N
+[ep   550 | t= 152480] return= 110.61  success=0.94  drops=0.78  time= 21.1s  force=  6.7N
+[ep   600 | t= 163460] return= 116.34  success=0.96  drops=0.72  time= 21.5s  force=  6.6N
+[ep   650 | t= 174004] return= 111.35  success=0.95  drops=0.80  time= 21.3s  force=  6.7N
+[ep   700 | t= 184268] return= 116.02  success=0.96  drops=0.44  time= 20.7s  force=  6.7N
+[ep   750 | t= 194816] return= 117.28  success=0.98  drops=0.42  time= 20.8s  force=  6.7N
+[ep   800 | t= 205316] return= 118.36  success=0.97  drops=0.46  time= 20.8s  force=  6.6N
+[ep   850 | t= 216152] return= 121.48  success=0.97  drops=0.58  time= 22.0s  force=  6.6N
+[ep   900 | t= 227048] return= 111.03  success=0.96  drops=0.76  time= 21.1s  force=  6.7N
+[ep   950 | t= 237488] return= 115.94  success=0.96  drops=0.76  time= 21.3s  force=  6.5N
+[ep  1000 | t= 247852] return= 112.72  success=0.96  drops=0.76  time= 20.6s  force=  6.5N
+[ep  1050 | t= 257636] return= 113.26  success=0.97  drops=0.40  time= 19.6s  force=  6.5N
+[ep  1100 | t= 268588] return= 122.97  success=0.96  drops=0.48  time= 22.0s  force=  6.5N
+[ep  1150 | t= 278956] return= 109.54  success=0.95  drops=0.86  time= 20.8s  force=  6.5N
+[ep  1200 | t= 289916] return= 120.52  success=0.97  drops=0.54  time= 21.3s  force=  6.6N
+[ep  1250 | t= 300652] return= 120.13  success=0.96  drops=0.68  time= 21.5s  force=  6.4N
+[ep  1300 | t= 311356] return= 120.04  success=0.98  drops=0.48  time= 21.5s  force=  6.5N
+[ep  1350 | t= 322068] return= 117.57  success=0.96  drops=0.62  time= 21.2s  force=  6.6N
+[da_hard_s1] stage 2 done in 32.4 min -> /home/seyeon/school/semester2/RL/PyBullet-Tutorial-main/experiments/latency_1127/models/da_hard_s1.zip
+[da_hard_s1] total 35.3 min

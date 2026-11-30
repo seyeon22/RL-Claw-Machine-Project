@@ -1,0 +1,51 @@
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=   1808] return=  -5.23  success=0.52  drops=1.38  time=  3.5s  force=  4.0N
+[ep   100 | t=   3660] return=  -6.72  success=0.46  drops=1.40  time=  3.6s  force=  4.0N
+[ep   150 | t=   5356] return=  -0.56  success=0.62  drops=1.12  time=  3.4s  force=  4.0N
+[ep   200 | t=   6980] return=   2.81  success=0.64  drops=0.86  time=  3.2s  force=  4.0N
+[ep   250 | t=   8812] return=  -4.93  success=0.46  drops=1.22  time=  3.6s  force=  4.0N
+[ep   300 | t=  10528] return=   5.51  success=0.70  drops=0.70  time=  3.4s  force=  4.0N
+[ep   350 | t=  12396] return=   3.63  success=0.70  drops=0.86  time=  3.6s  force=  4.0N
+[ep   400 | t=  14108] return=   1.75  success=0.64  drops=0.94  time=  3.5s  force=  4.0N
+[ep   450 | t=  15756] return=   5.33  success=0.66  drops=0.66  time=  3.2s  force=  4.0N
+[ep   500 | t=  17376] return=   7.18  success=0.72  drops=0.60  time=  3.2s  force=  4.0N
+[ep   550 | t=  18976] return=  11.91  success=0.86  drops=0.40  time=  3.2s  force=  4.0N
+[ep   600 | t=  20648] return=  10.21  success=0.84  drops=0.52  time=  3.3s  force=  4.0N
+[ep   650 | t=  22156] return=   5.99  success=0.70  drops=0.70  time=  2.9s  force=  4.0N
+[ep   700 | t=  23716] return=   9.63  success=0.80  drops=0.52  time=  3.0s  force=  4.0N
+[ep   750 | t=  25240] return=   2.32  success=0.64  drops=0.94  time=  3.0s  force=  4.0N
+[ep   800 | t=  26664] return=  10.71  success=0.80  drops=0.44  time=  2.9s  force=  4.0N
+[ep   850 | t=  28180] return=  10.70  success=0.84  drops=0.50  time=  2.9s  force=  4.0N
+[ep   900 | t=  29708] return=   6.84  success=0.72  drops=0.64  time=  3.0s  force=  4.0N
+[phase_s1] stage 1 done in 2.9 min -> experiments/exp1_state_ablation_1126/models/phase_s1_1obj.zip
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=  45440] return=  79.00  success=0.81  drops=3.58  time= 29.4s  force=  4.0N
+[ep   100 | t=  59460] return=  73.47  success=0.78  drops=3.96  time= 28.6s  force=  4.0N
+[ep   150 | t=  73860] return=  98.68  success=0.85  drops=3.04  time= 28.9s  force=  4.0N
+[ep   200 | t=  87584] return=  87.39  success=0.84  drops=3.28  time= 27.3s  force=  4.0N
+[ep   250 | t= 100908] return=  88.56  success=0.84  drops=3.18  time= 26.9s  force=  4.0N
+[ep   300 | t= 114404] return=  93.24  success=0.84  drops=2.98  time= 26.8s  force=  4.0N
+[ep   350 | t= 127632] return=  91.40  success=0.85  drops=2.82  time= 26.0s  force=  4.0N
+[ep   400 | t= 141464] return=  81.91  success=0.80  drops=4.04  time= 28.2s  force=  4.0N
+[ep   450 | t= 155360] return=  94.25  success=0.85  drops=3.10  time= 27.3s  force=  4.0N
+[ep   500 | t= 168768] return= 100.12  success=0.86  drops=2.90  time= 27.1s  force=  4.0N
+[ep   550 | t= 183124] return=  98.21  success=0.83  drops=3.06  time= 28.0s  force=  4.0N
+[ep   600 | t= 196160] return= 100.29  success=0.88  drops=2.78  time= 26.6s  force=  4.0N
+[ep   650 | t= 209264] return=  81.18  success=0.82  drops=3.64  time= 26.2s  force=  4.0N
+[ep   700 | t= 222256] return=  91.27  success=0.86  drops=2.94  time= 25.7s  force=  4.0N
+[ep   750 | t= 235404] return=  87.93  success=0.83  drops=3.34  time= 26.8s  force=  4.0N
+[ep   800 | t= 249260] return=  81.82  success=0.81  drops=3.90  time= 27.4s  force=  4.0N
+[ep   850 | t= 262788] return=  88.70  success=0.85  drops=3.28  time= 26.5s  force=  4.0N
+[ep   900 | t= 276076] return=  82.41  success=0.82  drops=3.76  time= 27.0s  force=  4.0N
+[ep   950 | t= 289232] return=  91.75  success=0.85  drops=2.92  time= 25.8s  force=  4.0N
+[ep  1000 | t= 302344] return=  94.88  success=0.84  drops=2.90  time= 26.4s  force=  4.0N
+[ep  1050 | t= 316832] return=  83.87  success=0.81  drops=4.02  time= 28.4s  force=  4.0N
+[phase_s1] stage 2 done in 28.1 min -> experiments/exp1_state_ablation_1126/models/phase_s1.zip
+[phase_s1] total 31.2 min

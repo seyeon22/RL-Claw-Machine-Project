@@ -1,0 +1,49 @@
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=   2312] return= -10.53  success=0.46  drops=1.36  time=  4.4s  force=  5.5N
+[ep   100 | t=   4296] return=  -4.99  success=0.56  drops=1.00  time=  4.0s  force=  5.9N
+[ep   150 | t=   6452] return=   1.26  success=0.74  drops=0.60  time=  4.1s  force=  6.8N
+[ep   200 | t=   8616] return=  -0.97  success=0.76  drops=0.76  time=  4.4s  force=  7.0N
+[ep   250 | t=  10672] return=  -2.53  success=0.70  drops=0.92  time=  4.2s  force=  6.9N
+[ep   300 | t=  12940] return=  -0.64  success=0.72  drops=0.74  time=  4.4s  force=  6.9N
+[ep   350 | t=  15568] return=  -6.93  success=0.66  drops=1.08  time=  5.2s  force=  6.4N
+[ep   400 | t=  18280] return=   0.33  success=0.80  drops=0.56  time=  5.5s  force=  6.7N
+[ep   450 | t=  21112] return=  -2.72  success=0.76  drops=0.68  time=  5.7s  force=  6.7N
+[ep   500 | t=  23752] return=   1.31  success=0.82  drops=0.52  time=  5.2s  force=  6.7N
+[ep   550 | t=  26040] return=   5.65  success=0.86  drops=0.36  time=  4.5s  force=  6.4N
+[ep   600 | t=  28524] return=   5.04  success=0.90  drops=0.46  time=  4.9s  force=  6.2N
+[grasp_s0] stage 1 done in 1.8 min -> /home/seyeon/school/semester2/RL/PyBullet-Tutorial-main/experiments/partial_obs_1126/models/grasp_s0_1obj.zip
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+pybullet build time: Jan 29 2025 23:16:28
+[ep    50 | t=  52552] return=  52.48  success=0.87  drops=2.24  time= 43.5s  force=  7.2N
+[ep   100 | t=  65716] return=  85.78  success=0.91  drops=1.76  time= 26.8s  force=  6.6N
+[ep   150 | t=  77980] return= 107.98  success=0.94  drops=0.94  time= 24.6s  force=  6.4N
+[ep   200 | t=  89620] return= 115.57  success=0.94  drops=1.06  time= 23.8s  force=  6.1N
+[ep   250 | t= 100556] return= 112.88  success=0.95  drops=0.52  time= 21.6s  force=  6.4N
+[ep   300 | t= 111916] return= 123.31  success=0.96  drops=0.50  time= 22.9s  force=  6.4N
+[ep   350 | t= 123604] return= 121.68  success=0.98  drops=0.52  time= 22.9s  force=  6.3N
+[ep   400 | t= 134496] return= 118.65  success=0.97  drops=0.52  time= 21.7s  force=  6.2N
+[ep   450 | t= 145552] return= 120.03  success=0.96  drops=0.52  time= 22.5s  force=  6.1N
+[ep   500 | t= 157060] return= 124.51  success=0.96  drops=0.44  time= 22.2s  force=  6.2N
+[ep   550 | t= 168004] return= 124.09  success=0.96  drops=0.74  time= 22.7s  force=  6.0N
+[ep   600 | t= 179116] return= 117.54  success=0.96  drops=0.70  time= 21.5s  force=  6.3N
+[ep   650 | t= 189700] return= 118.06  success=0.96  drops=0.58  time= 21.3s  force=  6.2N
+[ep   700 | t= 200536] return= 117.71  success=0.95  drops=0.68  time= 21.7s  force=  6.0N
+[ep   750 | t= 211608] return= 123.34  success=0.98  drops=0.32  time= 21.9s  force=  5.9N
+[ep   800 | t= 222952] return= 126.61  success=0.97  drops=0.52  time= 22.4s  force=  5.9N
+[ep   850 | t= 233652] return= 120.80  success=0.96  drops=0.62  time= 21.7s  force=  5.9N
+[ep   900 | t= 244272] return= 115.79  success=0.95  drops=0.58  time= 20.9s  force=  6.0N
+[ep   950 | t= 255688] return= 127.89  success=0.97  drops=0.38  time= 22.7s  force=  6.0N
+[ep  1000 | t= 266684] return= 127.97  success=0.98  drops=0.52  time= 22.4s  force=  5.9N
+[ep  1050 | t= 277164] return= 121.46  success=0.96  drops=0.48  time= 21.1s  force=  5.9N
+[ep  1100 | t= 287820] return= 120.98  success=0.97  drops=0.50  time= 21.3s  force=  5.9N
+[ep  1150 | t= 298884] return= 119.43  success=0.96  drops=0.64  time= 21.7s  force=  5.9N
+[ep  1200 | t= 310140] return= 122.98  success=0.97  drops=0.46  time= 22.0s  force=  5.9N
+[ep  1250 | t= 320948] return= 121.92  success=0.96  drops=0.50  time= 22.2s  force=  5.8N
+[grasp_s0] stage 2 done in 20.9 min -> /home/seyeon/school/semester2/RL/PyBullet-Tutorial-main/experiments/partial_obs_1126/models/grasp_s0.zip
+[grasp_s0] total 22.8 min
