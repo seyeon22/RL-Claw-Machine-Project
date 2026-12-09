@@ -1,0 +1,15 @@
+{
+ "name": "기존 F8 ",
+ "spec": {
+  "kind": "po_rule",
+  "F": 8.0,
+  "speeds": {
+   "lift_v0": 0.4,
+   "lift_v1": 0.9,
+   "lift_ramp": 0.4,
+   "trans_v0": 0.8,
+   "v_transport": 1.0
+  }
+ },
+ "tune_return": 45.90559306098029
+}

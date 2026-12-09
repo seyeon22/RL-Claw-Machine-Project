@@ -103,6 +103,25 @@ def masked_sac(spec):
     return act
 
 
+def sb3_policy(spec):
+    """SAC/TD3/PPO 는 그대로, RecurrentPPO 는 LSTM hidden state 를 에피소드 시작(env.steps==0)마다 초기화한다."""
+    algo = spec["algo"]
+    if algo == "rppo":
+        from sb3_contrib import RecurrentPPO
+        model = RecurrentPPO.load(spec["path"], device="cpu")
+        mem = {}
+
+        def act(obs, env):
+            start = env.steps == 0 or id(env) not in mem
+            a, mem[id(env)] = model.predict(obs, state=None if start else mem[id(env)],
+                                            episode_start=np.array([start]), deterministic=True)
+            return a
+        return act
+    import stable_baselines3 as sb3
+    model = {"sac": sb3.SAC, "td3": sb3.TD3, "ppo": sb3.PPO}[algo].load(spec["path"], device="cpu")
+    return lambda obs, env: model.predict(obs, deterministic=True)[0]
+
+
 def build_policy(spec: dict):
     k = spec["kind"]
     if k == "sac":
@@ -137,6 +156,8 @@ def build_policy(spec: dict):
         return rate_limited(build_policy(spec["base"]), spec["up"], spec["down"])
     if k == "force":
         return with_force(build_policy(spec["base"]), spec["F"])
+    if k == "sb3":            # 알고리즘 비교 실험 (1203): {"algo": sac|td3|ppo|rppo, "path": model.zip}
+        return sb3_policy(spec)
     if k == "po_rule":        # 불완전 관측 실험 (partial_obs_1126)
         from .po_policies import po_rule_policy
         return po_rule_policy(**{x: spec[x] for x in ("F", "speeds", "react", "servo") if x in spec})

@@ -1,78 +1,68 @@
-"""
-visualize.py
-============
-PyBullet GUI 로 인형뽑기 시뮬레이션 보기.
-
-    python visualize.py --model results/sac_push.zip                  # 현재 과제: 공, 힘 4N 고정, 운반 중 충격 + 집는 위치 오차
-    python visualize.py --policy schedule                             # 비교: 튜닝한 단계별 속도 규칙
-    python visualize.py --model results/sac_sphere.zip                # 이전 과제: 충격 없음
-    python visualize.py --policy fixed --speed 1.0                    # 항상 최고 속도 -> 낙하 관찰
-    python visualize.py --policy phase --speed 0.35                   # 빈 집게 1.0 / 운반 0.35
-    python visualize.py --model results/sac_gantry_real.zip           # 이전 과제: 큐브, 힘+속도를 SAC 가 결정
-    python visualize.py --robot panda --model results/sac_claw.zip    # 이전 Panda 로봇팔 버전
-"""
-
 from __future__ import annotations
 
 import argparse
+import os
+import sys
+import time
 
-from baseline import (add_task_args, fixed_policy, model_env_config, parse_num_objects, phase_policy, rule_policy,
-                      task_kwargs, tuned_heuristics)
-from claw_env import ClawEnv
+from baseline import rule_hl
+from claw_env import CLOSE_CAMERA, COND, DIAGONAL_CAMERA, GANTRY_CAMERA, REWARDS, make_env
+from evaluate import NAMES, load_low_policy, model_path
+
+CAMERAS = {"machine": GANTRY_CAMERA,             # (거리, yaw, pitch, 목표점): 기계 전체를 정면에서 (상태 표시는 왼쪽 위 빈 곳)
+           "close": CLOSE_CAMERA,                 # 통과 배출구 확대 (정면 위)
+           "diagonal": DIAGONAL_CAMERA}           # 기계 전체를 비스듬히
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--model", type=str, default=None)
-    ap.add_argument("--policy", choices=["fixed", "phase", "schedule", "reactive", "rule"], default="schedule",
-                    help="모델이 없을 때: fixed(속도 고정), phase(빈 집게 1.0 / 운반 --speed), "
-                         "schedule(SAC 모방 단계별 규칙), reactive(흔들리면 감속), rule(질량을 아는 oracle)")
-    ap.add_argument("--force", type=float, default=5.0)
-    ap.add_argument("--speed", type=float, default=0.5)
-    ap.add_argument("--episodes", type=int, default=3)
-    ap.add_argument("--num-objects", type=str, default="6-10")
-    ap.add_argument("--robot", choices=["gantry", "panda"], default="gantry")
-    ap.add_argument("--max-force", type=float, default=None, help="집게 최대 힘 [N] (기본 gantry 10, panda 50)")
-    ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--fast", action="store_true", help="실시간 sleep 없이 실행")
-    add_task_args(ap)   # 모델이 없을 때만 사용 (모델은 학습 때 설정을 따름)
+    ap = argparse.ArgumentParser(description="학습된 Agent 의 인형뽑기를 GUI 로 보기")
+    ap.add_argument("--algo", default="sac", choices=["sac", "ppo", "rppo", "rule"], help="하위 정책 (기본: 최종 SAC)")
+    ap.add_argument("--reward", default="R3", choices=list(REWARDS), help="모델의 학습 보상 (기본 R3)")
+    ap.add_argument("--train-seed", type=int, default=0, help="모델의 학습 시드 (models/<algo>_<reward>_s<시드>.zip)")
+    ap.add_argument("--model", default=None, help="모델 파일을 직접 지정")
+    ap.add_argument("--cond", default="Main", choices=list(COND), help="환경 조건 (기본 Main = 학습 분포)")
+    ap.add_argument("--seed", type=int, default=10034, help="판 시드 (평가 시드 10000~10299 중 하나, 기본 10034: 물체 10개)")
+    ap.add_argument("--episodes", type=int, default=1)
+    ap.add_argument("--fast", action="store_true", help="실시간 대기 없이 실행")
+    ap.add_argument("--camera", default="machine", choices=list(CAMERAS), help="화면 구도 (기본 machine = 기계 전체 정면, close = 확대, diagonal = 비스듬히)")
     args = ap.parse_args()
 
-    cfg = model_env_config(args.model) if args.model else task_kwargs(args)
-    cfg.update(robot=args.robot)
-    if args.max_force is not None:
-        cfg["max_force"] = args.max_force
-    env = ClawEnv(num_objects=parse_num_objects(args.num_objects), render_mode="human", realtime=not args.fast, **cfg)
-    if args.model:
-        from stable_baselines3 import SAC
-        model = SAC.load(args.model, device="cpu")
-        policy = lambda obs, e: model.predict(obs, deterministic=True)[0]
-        label = f"SAC ({args.model})"
-    elif args.policy == "fixed":
-        policy = fixed_policy(args.force, args.speed)
-        label = f"fixed v={args.speed}"
-    elif args.policy == "phase":
-        policy = phase_policy(1.0, args.speed, args.force)
-        label = f"phase empty 1.0 / carry {args.speed}"
-    elif args.policy in ("schedule", "reactive"):
-        h = tuned_heuristics(env)
-        name = [k for k in h if k.startswith(args.policy)][0] if any(k.startswith(args.policy) for k in h) else list(h)[0]
-        policy, label = h[name], name
+    if args.algo == "rule":
+        spec, label = dict(algo="rule"), "Tuned rule (F 10N, fast carry)"
     else:
-        policy = rule_policy()
-        label = "oracle rule"
+        path = args.model or model_path(args.algo, args.reward, args.train_seed)
+        if not os.path.exists(path):
+            sys.exit(f"모델이 없습니다: {path}")
+        spec = dict(algo=args.algo, path=path)
+        label = f"{NAMES[args.algo]} ({os.path.basename(path)})"
+    print(f"정책: 상위 = 튜닝한 규칙 (물체 선택), 하위 = {label}   조건: {args.cond}")
+    env = make_env(args.cond, low_policy=load_low_policy(spec), render_mode="human", realtime=not args.fast)
+    e = env.low
+    e.hud_title = f"Algorithm: {label}" + ("" if args.cond == "Main" else f"   [{args.cond}]")
+    e.pb.resetDebugVisualizerCamera(*CAMERAS[args.camera])
+    hl = rule_hl()
 
-    for ep in range(args.episodes):
-        obs, info = env.reset(seed=args.seed + ep)
-        ret = 0.0
-        while True:
-            obs, r, term, trunc, info = env.step(policy(obs, env))
-            ret += r
-            if term or trunc:
-                break
-        print(f"[{label}] ep {ep}: return={ret:.1f}  acquired {info['acquired']}/{info['n_objects']}  "
-              f"drops={info['drops']}  time={info['sim_time']:.1f}s  mean force={info['mean_grip_force']:.1f}N")
-    input("Enter 를 누르면 종료합니다...")
+    for k in range(args.episodes):
+        seed = args.seed + k
+        o, done = env.reset(seed), False
+        e.draw_hud()
+        print(f"\n[판 {k + 1}] 시드 {seed}: 직육면체 {e.n_obj}개, 제한 시간 {env.budget:.0f}초")
+        while not done:
+            a = hl(o, env)
+            o, r, done, ev = env.step(a)
+            res = "성공" if ev["succ"] else "집기 실패" if ev["miss"] else "낙하" if ev["air"] else "시간 종료"
+            print(f"  {env.t():5.1f}s  시도 {len(env.log):2d}: 물체 #{ev['k']} -> {res:6s} (보상 {r:+.0f}, 평균 힘 {ev['F']:.1f}N)")
+        e.draw_hud(done=True)
+        print(f"[결과] 성공 {int(e.acquired.sum())}/{e.n_obj}개  집기 실패 {e.n_miss}회  낙하 {e.n_air + e.n_bounce}회  "
+              f"시도 {len(env.log)}회  경과 {min(env.t(), env.budget):.1f}s  누적 보상 {e.episode_return():+.0f} ({e.reward})  "
+              f"평균 집게 힘 {e.stats['force_sum'] / max(e.stats['grip_time'], 1e-9):.1f}N")
+        if k + 1 < args.episodes:
+            time.sleep(1.5)
+
+    if sys.stdin.isatty():
+        input("\nEnter 를 누르면 창을 닫습니다...")
+    else:
+        time.sleep(3)
     env.close()
 
 

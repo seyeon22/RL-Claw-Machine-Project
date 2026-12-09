@@ -1,8 +1,0 @@
-{
-  "robot": "gantry",
-  "max_force": null,
-  "lambda_force": 0.5,
-  "lambda_time": 1.0,
-  "observe_object_props": true,
-  "observe_slip": false
-}

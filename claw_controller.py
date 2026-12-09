@@ -1,26 +1,8 @@
-"""
-claw_controller.py
-==================
-005_pick_and_place.py 의 헬퍼/파지 코드를 재사용해 만든 "집게 힘 + 이동 속도" 제어기와
-인형뽑기 씬(물체 여러 개 + 획득 구역) 생성 함수.
-
-005 와 달라진 점
-----------------
-* 모든 함수가 BulletClient(pb) 를 인자로 받는다 -> DIRECT 환경을 여러 개 띄워도 서로 간섭 X.
-* move_arm_to_pose() 는 "목표에 도착할 때까지 도는 함수" 였지만,
-  여기서는 move_step() 이 시뮬레이션 1 스텝만 진행한다.
-  -> RL Agent 가 이동 도중에도 힘/속도를 바꿀 수 있다.
-* 이동 속도 = EE(end-effector) 목표점을 매 스텝 speed*dt 만큼 직선으로 전진시킨 뒤 IK.
-  (time.sleep 을 바꾸는 것이 아니라 "목표 위치 변화량" 을 조절)
-  smooth_joint_targets() 는 관절 공간 안전 리미터로 그대로 사용한다.
-* 집게 힘 = close_gripper(force=F). PyBullet 의 force 는 실제 접촉력이 아니라
-  "모터가 낼 수 있는 최대 힘" 이다. 물체에 막혀 모터가 포화되면 접촉 수직력 ~= F 가 된다.
-  (실제 측정값은 measured_grip_force() 로 관측)
-"""
-
 from __future__ import annotations
 
 import math
+import os
+import tempfile
 from dataclasses import dataclass
 from typing import List, Optional, Sequence, Tuple
 
@@ -28,16 +10,13 @@ import numpy as np
 import pybullet as p
 import pybullet_data
 
-PANDA_URDF = "assets/franka_panda/panda.urdf"
-CUBE_URDF = "assets/cubes/5cm_red_cube.urdf"
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")   # 실행 위치와 무관하게 찾도록 절대경로
+PANDA_URDF = os.path.join(ASSETS, "franka_panda/panda.urdf")
+CUBE_URDF = os.path.join(ASSETS, "cubes/5cm_red_cube.urdf")
 CUBE_BASE_SIZE = 0.05  # URDF 상의 큐브 한 변 길이 (m)
 
 DOWN_ORN = p.getQuaternionFromEuler([math.pi, 0, 0])  # 집게가 바닥을 향하는 자세
 
-
-# ============================================================================
-# 005_pick_and_place.py 헬퍼 (BulletClient 버전)
-# ============================================================================
 def get_joint_indices_by_type(pb, body_id: int,
                               include_types=(p.JOINT_REVOLUTE, p.JOINT_PRISMATIC)) -> Tuple[List[int], List[str]]:
     idxs, names = [], []
@@ -80,7 +59,6 @@ def open_gripper(pb, body_id: int, j1: int, j2: int, width_each=0.04, force=50.0
 
 
 def close_gripper(pb, body_id: int, j1: int, j2: int, force=50.0):
-    """force = 모터 최대 구동력 [N]. 물체에 막혀 포화되면 손가락 하나당 접촉 수직력 ~= force."""
     for j in (j1, j2):
         pb.setJointMotorControl2(body_id, j, p.POSITION_CONTROL, targetPosition=0.0,
                                  positionGain=0.01, velocityGain=0.1, force=force)
@@ -93,7 +71,6 @@ def object_has_settled(pb, body_id: int, lin_thresh=0.03, ang_thresh=0.1) -> boo
 
 def smooth_joint_targets(pb, body_id: int, joint_indices: List[int], ik_targets: Sequence[float],
                          step_size=0.02) -> List[float]:
-    """관절 목표 변화량을 step_size [rad/step] 로 제한 (관절 속도 리미터)."""
     out = []
     for k, j in enumerate(joint_indices):
         curr = pb.getJointState(body_id, j)[0]
@@ -103,21 +80,17 @@ def smooth_joint_targets(pb, body_id: int, joint_indices: List[int], ik_targets:
 
 
 def yaw_aligned_down_orn(yaw: float) -> Tuple[float, ...]:
-    """바닥을 향한 집게를 월드 z 축 기준 yaw 만큼 회전 (큐브 모서리가 아닌 면을 잡기 위해)."""
     qz = p.getQuaternionFromEuler([0, 0, yaw])
     _, q = p.multiplyTransforms([0, 0, 0], qz, [0, 0, 0], DOWN_ORN)
     return q
 
 
 def cube_grasp_yaw(orn) -> float:
-    """큐브 yaw 를 90도 주기로 접어 [-45, 45] 도 범위로 반환."""
     yaw = p.getEulerFromQuaternion(orn)[2]
     return (yaw + math.pi / 4) % (math.pi / 2) - math.pi / 4
 
 
-# ============================================================================
 # 인형뽑기 씬
-# ============================================================================
 @dataclass
 class ObjectSpec:
     body_id: int
@@ -148,7 +121,7 @@ class SceneConfig:
     bin_wall_t: float = 0.01
 
 
-# 천장 집게용 씬: 물체 6~10개가 들어가도록 집기 영역과 획득 상자를 넓힘
+# 천장 집게용: 물체 6~10개가 들어가도록 집기 영역과 획득 상자를 넓힘
 GANTRY_SCENE = SceneConfig(
     pick_x=(0.28, 0.72),        # 유리벽(x=0.15/0.85)과 벌린 발이 닿지 않는 범위
     pick_y=(-0.40, 0.10),
@@ -173,7 +146,7 @@ def setup_world(pb, gravity=-10.0, dt=1. / 240.):
 
 
 def build_bin(pb, cfg: SceneConfig) -> List[int]:
-    """얇은 벽 4개로 된 상자. 물체를 여기에 넣으면 획득 성공."""
+    # 얇은 벽 4개로 된 상자. 물체를 여기에 넣으면 획득 성공.
     cx, cy = cfg.bin_center
     half_in, t, h = cfg.bin_inner / 2, cfg.bin_wall_t, cfg.bin_wall_h
     color = [0.15, 0.85, 0.35, 1]
@@ -196,7 +169,6 @@ def build_bin(pb, cfg: SceneConfig) -> List[int]:
 
 def sample_positions(rng: np.random.Generator, n: int, cfg: SceneConfig,
                      max_restarts=200, tries_per_layout=300) -> List[np.ndarray]:
-    """겹치지 않는 랜덤 위치 n 개 (rejection sampling, 막히면 배치 전체를 다시 시작)."""
     for _ in range(max_restarts):
         pts: List[np.ndarray] = []
         for _ in range(tries_per_layout):
@@ -235,17 +207,8 @@ def spawn_objects(pb, rng: np.random.Generator, n: int, cfg: SceneConfig,
     return objs
 
 
-# ============================================================================
 # 힘 / 속도 제어기
-# ============================================================================
 class ClawController:
-    """[robot='panda'] 바닥에 고정된 Franka Panda 팔. Panda 집게를 '한 시뮬레이션 스텝씩' 구동하는 제어기.
-
-    - move_step(waypoint, orn, speed): EE 목표점을 speed[m/s] 로 waypoint 쪽으로 전진 + IK + PD
-    - grip(force): 집게 최대 힘 force[N] 로 닫기 (매 스텝 갱신 가능)
-    - release(): 집게 열기
-    """
-
     def __init__(self, pb, dt=1. / 240., arm_torque=200.0, pos_gain=0.2, vel_gain=1.0,
                  max_joint_step=0.03, open_force=50.0):
         self.pb = pb
@@ -281,9 +244,8 @@ class ClawController:
         self.gripper_closed = False
         self.grip_force_cmd = 0.0
 
-    # ------------------------------------------------------------------ reset
+    # reset
     def reset_to(self, home_pos: Sequence[float], orn=DOWN_ORN):
-        """IK 로 home 자세를 구해 관절을 순간이동시킨다 (에피소드 초기화용)."""
         pb = self.pb
         neutral = [lo + 0.5 * ra for lo, ra in zip(self.lowers, self.ranges)]
         neutral[3] = -2.0   # 팔꿈치 접기
@@ -304,7 +266,7 @@ class ClawController:
         self._hold_arm(self.rest_pose[:7])
         self.release()
 
-    # --------------------------------------------------------------- actuation
+    # actuation
     def _hold_arm(self, targets):
         for k, j in enumerate(self.arm_joints):
             self.pb.setJointMotorControl2(self.panda, j, p.POSITION_CONTROL, targetPosition=targets[k],
@@ -312,8 +274,6 @@ class ClawController:
                                           force=self.arm_torque)
 
     def move_step(self, waypoint: Sequence[float], yaw: float, speed: float, tol=0.01) -> bool:
-        """EE 목표점을 waypoint 쪽으로 speed*dt 만큼 전진시키고 IK 관절 목표를 보낸다.
-        stepSimulation 은 호출하지 않는다 (호출자가 담당). 도착하면 True."""
         pb = self.pb
         orn = yaw_aligned_down_orn(yaw)
         wp = np.asarray(waypoint, dtype=float)
@@ -332,7 +292,7 @@ class ClawController:
         return dist <= step and np.linalg.norm(self.hand_pos() - wp) < tol
 
     def hold_position(self, yaw: float):
-        """현재 명령 위치 유지 (집게를 닫거나 열 때)."""
+        # 현재 명령 위치 유지 (집게를 닫거나 열 때)
         self.move_step(self.cmd_pos, yaw, 0.0)
 
     def grip(self, force: float):
@@ -345,7 +305,7 @@ class ClawController:
         self.grip_force_cmd = 0.0
         open_gripper(self.pb, self.panda, self.j_f1, self.j_f2, width_each=0.04, force=self.open_force)
 
-    # ----------------------------------------------------------------- sensing
+    # sensing
     def hand_pos(self) -> np.ndarray:
         return np.array(self.pb.getLinkState(self.panda, self.eef)[4])
 
@@ -359,14 +319,13 @@ class ClawController:
         return self.pb.getJointState(self.panda, self.j_f1)[0] + self.pb.getJointState(self.panda, self.j_f2)[0]
 
     def opening(self) -> float:
-        """집게 벌림 정도 (0 = 완전히 닫힘, 1 = 완전히 열림)"""
+        # 집게 벌림 정도 (0 = 완전히 닫힘, 1 = 완전히 열림)
         return self.finger_width() / 0.08
 
     def finger_speed(self) -> float:
         return abs(self.pb.getJointState(self.panda, self.j_f1)[1]) + abs(self.pb.getJointState(self.panda, self.j_f2)[1])
 
     def finger_contacts(self, body_id: int) -> Tuple[bool, bool, float]:
-        """(왼손가락 접촉, 오른손가락 접촉, 손가락당 평균 접촉 수직력[N])"""
         flags, total = [], 0.0
         for link in self.finger_links:
             cps = self.pb.getContactPoints(bodyA=self.panda, bodyB=body_id, linkIndexA=link)
@@ -375,63 +334,97 @@ class ClawController:
         return flags[0], flags[1], total / 2.0
 
 
-# ============================================================================
-# 인형뽑기 기계: 천장 갠트리 + 4발 집게
-# ============================================================================
-CLAW_URDF = "assets/claw_machine/claw_gantry.urdf"
+CLAW_URDF = os.path.join(ASSETS, "claw_machine/claw_gantry.urdf")
 
 
 @dataclass
 class CabinetConfig:
     ceiling_h: float = 0.80                     # 갠트리 레일 높이
-    x_range: Tuple[float, float] = (0.15, 0.85)  # 기계 내부 크기
-    y_range: Tuple[float, float] = (-0.50, 0.52)
+    x_range: Tuple[float, float] = (0.15, 0.85)  # 유리벽(충돌 O) 위치 = 물리적 경계. 관절 한계 x 0.20~0.80 + 5cm
+    y_range: Tuple[float, float] = (-0.50, 0.52)  #                                      y -0.45~0.47 + 5cm
     glass: bool = True
 
 
-def build_cabinet(pb, cab: CabinetConfig) -> List[int]:
-    """인형뽑기 기계 외관: 기둥 4개, 천장 레일, 지붕, 반투명 유리벽(충돌 O)."""
+@dataclass
+class CabinetVisual:
+    x_range: Optional[Tuple[float, float]] = (0.25, 0.75)   # 보이는 프레임 안쪽 크기 [m]
+    y_range: Optional[Tuple[float, float]] = (-0.40, 0.50)
+    pillar: float = 0.015                                   # 기둥 반두께 [m]
+    roof_t: float = 0.010                                   # 지붕 반두께 [m]
+    frame_rgba: Tuple[float, ...] = (0.78, 0.16, 0.24, 1)   # 기둥
+    roof_rgba: Tuple[float, ...] = (0.93, 0.90, 0.92, 1)
+    rail_rgba: Tuple[float, ...] = (0.30, 0.30, 0.35, 1)
+    floor_rgba: Tuple[float, ...] = (0.68, 0.71, 0.77, 1)   # 바닥판: 파스텔색 물체가 잘 보이도록 차가운 회색
+    glass_rgba: Tuple[float, ...] = (0.70, 0.85, 1.00, 0.10)
+
+    def ranges(self, cab: CabinetConfig):
+        return tuple(self.x_range or cab.x_range), tuple(self.y_range or cab.y_range)
+
+
+def build_cabinet(pb, cab: CabinetConfig, visual: Optional[CabinetVisual] = None) -> List[int]:
+    vs = visual or CabinetVisual()
     x0, x1 = cab.x_range
     y0, y1 = cab.y_range
     H = cab.ceiling_h
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     hx, hy = (x1 - x0) / 2, (y1 - y0) / 2
+    (vx0, vx1), (vy0, vy1) = vs.ranges(cab)          # 보이는 프레임
+    vcx, vcy = (vx0 + vx1) / 2, (vy0 + vy1) / 2
+    vhx, vhy = (vx1 - vx0) / 2, (vy1 - vy0) / 2
     bodies = []
 
-    def box(half, pos, rgba, collide=True):
+    def box(half, pos, collide, vis_half, vis_pos, rgba):
         col = pb.createCollisionShape(p.GEOM_BOX, halfExtents=half) if collide else -1
-        vis = pb.createVisualShape(p.GEOM_BOX, halfExtents=half, rgbaColor=rgba)
+        vis = pb.createVisualShape(p.GEOM_BOX, halfExtents=vis_half, rgbaColor=list(rgba),
+                                   visualFramePosition=(np.asarray(vis_pos, float) - np.asarray(pos, float)).tolist())
         bodies.append(pb.createMultiBody(0, col, vis, pos))
 
-    frame = [0.85, 0.20, 0.35, 1]   # 기계 프레임 색
-    t = 0.02
-    top = H + 0.10
-    for x in (x0 - t, x1 + t):      # 기둥
-        for y in (y0 - t, y1 + t):
-            box([t, t, top / 2], [x, y, top / 2], frame)
-    box([hx + 2 * t, hy + 2 * t, 0.015], [cx, cy, top + 0.015], [0.95, 0.85, 0.90, 1], collide=False)  # 지붕
-    for y in (y0 + 0.01, y1 - 0.01):  # X 레일 (브리지가 이 위를 달림)
-        box([hx, 0.012, 0.012], [cx, y, H + 0.045], [0.3, 0.3, 0.35, 1], collide=False)
-    box([hx + 2 * t, hy + 2 * t, 0.01], [cx, cy, 0.01], [0.95, 0.90, 0.80, 1], collide=False)  # 바닥판 (시각)
-    if cab.glass:
-        g = [0.7, 0.85, 1.0, 0.12]
-        box([0.003, hy, H / 2], [x0, cy, H / 2], g)
-        box([0.003, hy, H / 2], [x1, cy, H / 2], g)
-        box([hx, 0.003, H / 2], [cx, y0, H / 2], g)
-        box([hx, 0.003, H / 2], [cx, y1, H / 2], g)
+    t, vt = 0.02, vs.pillar
+    top = H + 0.10                   # 전체 높이는 그대로
+    for (x, vx) in ((x0 - t, vx0 - vt), (x1 + t, vx1 + vt)):      # 기둥 (충돌 O: 물리 경계 모서리 / 보이는 것: 외관 프레임 모서리)
+        for (y, vy) in ((y0 - t, vy0 - vt), (y1 + t, vy1 + vt)):
+            box([t, t, top / 2], [x, y, top / 2], True, [vt, vt, top / 2], [vx, vy, top / 2], vs.frame_rgba)
+    box(None, [cx, cy, top + 0.015], False,                                                     # 지붕
+        [vhx + 2 * vt, vhy + 2 * vt, vs.roof_t], [vcx, vcy, top + vs.roof_t], vs.roof_rgba)
+    for (y, vy) in ((y0 + 0.01, vy0 + 0.01), (y1 - 0.01, vy1 - 0.01)):                         # X 레일 (브리지가 이 위를 달림)
+        box(None, [cx, y, H + 0.045], False, [vhx, 0.012, 0.012], [vcx, vy, H + 0.045], vs.rail_rgba)
+    box(None, [cx, cy, 0.01], False,                                                            # 바닥판 (윗면 = 바닥 높이, 물체가 묻혀 보이지 않게)
+        [vhx + 2 * vt, vhy + 2 * vt, 0.01], [vcx, vcy, 0.0008 - 0.01], vs.floor_rgba)
+    if cab.glass:                                                                               # 유리벽 (충돌 O: 물리 경계 / 보이는 것: 외관 프레임)
+        for pos, half, vpos, vhalf in (([x0, cy, H / 2], [0.003, hy, H / 2], [vx0, vcy, H / 2], [0.003, vhy, H / 2]),
+                                       ([x1, cy, H / 2], [0.003, hy, H / 2], [vx1, vcy, H / 2], [0.003, vhy, H / 2]),
+                                       ([cx, y0, H / 2], [hx, 0.003, H / 2], [vcx, vy0, H / 2], [vhx, 0.003, H / 2]),
+                                       ([cx, y1, H / 2], [hx, 0.003, H / 2], [vcx, vy1, H / 2], [vhx, 0.003, H / 2])):
+            box(half, pos, True, vhalf, vpos, vs.glass_rgba)
     return bodies
 
 
-class GantryClaw:
-    """[robot='gantry'] 천장 레일에 매달려 위에서 내려오는 인형뽑기 집게.
+def gantry_urdf(cab: CabinetConfig, visual: Optional[CabinetVisual] = None) -> str:
+    (_, _), (vy0, vy1) = (visual or CabinetVisual()).ranges(cab)
+    length, c = (vy1 - vy0) - 0.04, (vy0 + vy1) / 2          # 원본: 레일 y -0.49 / 0.51 사이, 길이 0.98, 중심 0.01
+    if abs(length - 0.98) < 1e-9 and abs(c - 0.01) < 1e-9:
+        return CLAW_URDF
+    with open(CLAW_URDF) as f:
+        src = f.read()
+    old = '<origin xyz="0 0.01 0.02" rpy="0 0 0"/>\n      <geometry><box size="0.04 0.98 0.025"/></geometry>'
+    assert src.count(old) == 1, "claw_gantry.urdf 의 브리지 visual 이 바뀌었습니다"
+    new = f'<origin xyz="0 {c:.4f} 0.02" rpy="0 0 0"/>\n      <geometry><box size="0.04 {length:.4f} 0.025"/></geometry>'
+    out = src.replace(old, new)
+    path = os.path.join(tempfile.gettempdir(), f"claw_gantry_bridge_{c:.4f}_{length:.4f}.urdf")
+    if not os.path.exists(path):
+        tmp = f"{path}.{os.getpid()}"
+        with open(tmp, "w") as f:
+            f.write(out)
+        os.replace(tmp, path)
+    return path
 
-    - 이동: x / y / z 직동 관절에 목표 위치를 직접 지정 (직교좌표 로봇이라 IK 불필요).
-      ClawController 와 똑같이 명령점을 speed*dt 만큼 전진시키는 방식으로 속도를 제어한다.
-    - 집게: 4개의 회전 발. 모터 최대 토크 = F * lever 로 주면 발 하나당 접촉력 ~= F [N].
-    """
+
+class GantryClaw:
+    # 천장 레일에 매달려 위에서 내려오는 인형뽑기 집게
 
     def __init__(self, pb, dt=1. / 240., cabinet: Optional[CabinetConfig] = None,
-                 gantry_force=400.0, pos_gain=0.3, vel_gain=1.0, open_force=3.0):
+                 gantry_force=400.0, pos_gain=0.3, vel_gain=1.0, open_force=3.0,
+                 visual: Optional[CabinetVisual] = None):
         self.pb = pb
         self.dt = dt
         self.cab = cabinet or CabinetConfig()
@@ -441,7 +434,7 @@ class GantryClaw:
         self.open_torque = open_force
         H = self.cab.ceiling_h
 
-        self.body = pb.loadURDF(CLAW_URDF, [0, 0, H], useFixedBase=True)
+        self.body = pb.loadURDF(gantry_urdf(self.cab, visual), [0, 0, H], useFixedBase=True)   # 브리지 표시 길이만 외관에 맞춤
         self.jx = get_joint_index_by_name(pb, self.body, "gantry_x")
         self.jy = get_joint_index_by_name(pb, self.body, "gantry_y")
         self.jz = get_joint_index_by_name(pb, self.body, "gantry_z")
@@ -469,7 +462,7 @@ class GantryClaw:
         self.gripper_closed = False
         self.grip_force_cmd = 0.0
 
-    # ------------------------------------------------------------------ helpers
+    # helpers
     def _joint_targets(self, pos, yaw):
         H = self.cab.ceiling_h
         tz = float(np.clip(pos[2] - H, self.z_lo, self.z_hi))
@@ -485,7 +478,7 @@ class GantryClaw:
             self.pb.setJointMotorControl2(self.body, j, p.POSITION_CONTROL, targetPosition=target,
                                           positionGain=0.05, velocityGain=0.5, force=torque)
 
-    # ------------------------------------------------------------------ reset
+    # reset
     def reset_to(self, home_pos: Sequence[float]):
         pb, H = self.pb, self.cab.ceiling_h
         for j, v in ((self.jx, home_pos[0]), (self.jy, home_pos[1]), (self.jz, home_pos[2] - H), (self.jyaw, 0.0)):
@@ -497,7 +490,7 @@ class GantryClaw:
         self._joint_targets(self.cmd_pos, 0.0)
         self.release()
 
-    # --------------------------------------------------------------- actuation
+    # actuation
     def move_step(self, waypoint: Sequence[float], yaw: float, speed: float, tol=0.01) -> bool:
         wp = np.asarray(waypoint, dtype=float)
         d = wp - self.cmd_pos
@@ -513,7 +506,6 @@ class GantryClaw:
         self.move_step(self.cmd_pos, yaw, 0.0)
 
     def grip(self, force: float):
-        """force [N] = 발 하나가 물체를 누르는 최대 힘 -> 모터 최대 토크 = force * lever."""
         self.gripper_closed = True
         self.grip_force_cmd = float(force)
         self._set_prongs(self.prong_close, force * self.lever)
@@ -523,7 +515,7 @@ class GantryClaw:
         self.grip_force_cmd = 0.0
         self._set_prongs(self.prong_open, self.open_torque)
 
-    # ----------------------------------------------------------------- sensing
+    # sensing
     def hand_pos(self) -> np.ndarray:
         return np.array(self.pb.getLinkState(self.body, self.head)[4])
 
@@ -544,10 +536,46 @@ class GantryClaw:
         return float(sum(abs(self.pb.getJointState(self.body, j)[1]) for j in self.prongs) * self.lever)
 
     def finger_contacts(self, body_id: int) -> Tuple[bool, bool, float]:
-        """(발 0/2 쌍 접촉, 발 1/3 쌍 접촉, 발 하나당 평균 접촉 수직력[N])"""
         hits, total = [], 0.0
         for j in self.prongs:
             cps = self.pb.getContactPoints(bodyA=self.body, bodyB=body_id, linkIndexA=j)
             hits.append(len(cps) > 0)
             total += sum(c[9] for c in cps)
         return (hits[0] or hits[2]), (hits[1] or hits[3]), total / self.n_fingers
+
+
+class AccelLimitedGantry(GantryClaw):
+    max_accel = 2.0
+
+    def reset_to(self, home_pos):
+        super().reset_to(home_pos)
+        self.cmd_vel = np.zeros(3)
+
+    def move_step(self, waypoint, yaw, speed, tol=0.01) -> bool:
+        wp = np.asarray(waypoint, dtype=float)
+        if not hasattr(self, "cmd_vel"):
+            self.cmd_vel = np.zeros(3)
+        a, dt = self.max_accel, self.dt
+        d = wp - self.cmd_pos
+        dist = float(np.linalg.norm(d))
+        if dist > 1e-9:
+            # 남은 거리에서 a 로 멈출 수 있는 속도 이하로 (도착 시 감속)
+            v_des = d / dist * min(max(speed, 0.0), math.sqrt(2.0 * a * dist))
+        else:
+            v_des = np.zeros(3)
+        dv = v_des - self.cmd_vel
+        n = float(np.linalg.norm(dv))
+        if n > a * dt:
+            dv *= a * dt / n
+        self.cmd_vel = self.cmd_vel + dv
+        step = self.cmd_vel * dt
+        arrived = dist <= max(float(np.dot(step, d / dist)) if dist > 1e-9 else 0.0, 1e-4)
+        if arrived:
+            self.cmd_pos = wp.copy()
+            self.cmd_vel = np.zeros(3)
+        else:
+            self.cmd_pos = self.cmd_pos + step
+        self.cmd_at_target = arrived
+        self.cmd_yaw = float(yaw)
+        self._joint_targets(self.cmd_pos, self.cmd_yaw)
+        return arrived and np.linalg.norm(self.hand_pos() - wp) < tol

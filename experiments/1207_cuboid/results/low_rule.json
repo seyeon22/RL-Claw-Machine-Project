@@ -1,0 +1,18 @@
+{
+ "name": "F10 carry-fast desc1.0",
+ "spec": {
+  "kind": "po_rule",
+  "F": 10.0,
+  "speeds": {
+   "lift_v0": 0.6,
+   "lift_v1": 1.0,
+   "lift_ramp": 0.2,
+   "trans_v0": 1.0,
+   "v_transport": 1.0,
+   "v_lower": 1.0,
+   "v_descend": 1.0,
+   "v_empty": 1.0
+  }
+ },
+ "picks_400": 6.335
+}

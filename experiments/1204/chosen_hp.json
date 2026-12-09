@@ -1,0 +1,13 @@
+{
+ "dqn": {
+  "double": true,
+  "updates": 2,
+  "eps_frac": 0.2
+ },
+ "a2c": {
+  "n": 5,
+  "lr": 0.002,
+  "T": 5
+ },
+ "ppo": {}
+}

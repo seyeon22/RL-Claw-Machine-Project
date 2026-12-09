@@ -1,0 +1,1 @@
+{"mode": "C", "seed": 0, "attempts": 30336, "low": {"kind": "po_rule", "F": 10.0, "speeds": {"lift_v0": 0.6, "lift_v1": 1.0, "lift_ramp": 0.2, "trans_v0": 1.0, "v_transport": 1.0, "v_lower": 1.0, "v_descend": 1.0, "v_empty": 1.0}}, "w": {"block": 0.5, "above": 0.0, "cov": 1.0, "z": 0.5, "dbin": 0.3, "fails": 0.5, "off": 0.3, "edge": 0.0}, "minutes": 29.360120022296904}

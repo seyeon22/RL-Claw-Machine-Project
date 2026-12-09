@@ -1,0 +1,229 @@
+{
+ "fixed": {
+  "name": "기존 F10",
+  "spec": {
+   "kind": "po_rule",
+   "F": 10.0,
+   "speeds": {
+    "lift_v0": 0.4,
+    "lift_v1": 0.9,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0
+   }
+  },
+  "adapt": {},
+  "tune_return": 4.9509201388888915,
+  "stage1": {
+   "fixed|둘 다 느리게 F8": 2.89,
+   "fixed|둘 다 느리게 F10": 2.71,
+   "fixed|둘 다 느리게 F8 반응": 2.45,
+   "fixed|기존 F10": 2.14,
+   "fixed|하강 느리게 F10": 1.85,
+   "fixed|들기 느리게 F8 반응": 0.52,
+   "fixed|하강 느리게 F8": 0.37,
+   "fixed|하강 느리게 F8 반응": 0.35,
+   "fixed|들기 느리게 F8": 0.02,
+   "fixed|들기 느리게 F10": -0.55,
+   "fixed|기존 F8": -3.97,
+   "fixed|기존 F8 반응": -5.09,
+   "fixed|둘 다 느리게 F6": -5.66,
+   "fixed|둘 다 느리게 F6 반응": -6.85,
+   "fixed|들기 느리게 F6 반응": -10.99,
+   "fixed|하강 느리게 F6": -11.69,
+   "fixed|하강 느리게 F6 반응": -12.09,
+   "fixed|들기 느리게 F6": -12.23,
+   "fixed|기존 F6": -13.07,
+   "fixed|기존 F6 반응": -14.11,
+   "fixed|둘 다 느리게 F4 반응": -27.04,
+   "fixed|둘 다 느리게 F4": -28.57,
+   "fixed|들기 느리게 F4": -34.27,
+   "fixed|들기 느리게 F4 반응": -34.75,
+   "fixed|하강 느리게 F4 반응": -43.3,
+   "fixed|하강 느리게 F4": -43.83,
+   "fixed|기존 F4 반응": -46.25,
+   "fixed|기존 F4": -48.39
+  },
+  "stage2": {
+   "fixed|기존 F10": 4.95,
+   "fixed|둘 다 느리게 F8": 4.07,
+   "fixed|둘 다 느리게 F8 반응": 3.75,
+   "fixed|둘 다 느리게 F10": 3.58
+  }
+ },
+ "adaptive": {
+  "name": "F8 +2 th0.04 hold0.3",
+  "spec": {
+   "kind": "po_rule",
+   "F": 8.0,
+   "speeds": {
+    "lift_v0": 0.4,
+    "lift_v1": 0.9,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0
+   },
+   "react": {
+    "thresh": 0.04,
+    "v_slow": 0.4,
+    "dF": 2.0,
+    "hold": 0.3
+   }
+  },
+  "adapt": {},
+  "tune_return": -2.7149346474773,
+  "stage1": {
+   "adaptive|Tuned F8": -3.97,
+   "adaptive|F8 +4 th0.04 hold0.3": -5.09,
+   "adaptive|F8 +2 th0.04 hold0.3": -5.09,
+   "adaptive|F8 +4 th0.04 hold3.0": -5.99,
+   "adaptive|F8 +2 th0.04 hold3.0": -5.99,
+   "adaptive|F8 +4 th0.02 hold0.3": -10.12,
+   "adaptive|F8 +2 th0.02 hold0.3": -10.12,
+   "adaptive|F8 +4 th0.02 hold3.0": -13.04,
+   "adaptive|F8 +2 th0.02 hold3.0": -13.04,
+   "adaptive|F6 +2 th0.04 hold3.0": -13.1,
+   "adaptive|F6 +2 th0.04 hold0.3": -13.59,
+   "adaptive|F6 +4 th0.04 hold3.0": -14.0,
+   "adaptive|F6 +4 th0.04 hold0.3": -14.11,
+   "adaptive|F6 +2 th0.02 hold3.0": -15.6,
+   "adaptive|F6 +2 th0.02 hold0.3": -16.98,
+   "adaptive|F6 +4 th0.02 hold0.3": -18.13,
+   "adaptive|F6 +4 th0.02 hold3.0": -18.44
+  },
+  "stage2": {
+   "adaptive|Tuned F8": -1.04,
+   "adaptive|F8 +2 th0.04 hold0.3": -2.71,
+   "adaptive|F8 +4 th0.04 hold0.3": -2.71,
+   "adaptive|F8 +4 th0.04 hold3.0": -3.17,
+   "adaptive|F8 +2 th0.04 hold3.0": -3.17
+  },
+  "note": "반응 없는 Tuned F8 = -1.0 (반응형 1위보다 높음)"
+ },
+ "probing": {
+  "name": "score q50 F6->10 느리게",
+  "spec": {
+   "kind": "probe_rule",
+   "F_lo": 6.0,
+   "F_hi": 10.0,
+   "key": "score",
+   "th": 0.04863426000430228,
+   "sp_lo": {
+    "lift_v0": 0.4,
+    "lift_v1": 0.9,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0
+   },
+   "sp_hi": {
+    "lift_v0": 0.2,
+    "lift_v1": 0.5,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0
+   },
+   "score": {
+    "mean": [
+     -0.03605612807960239,
+     0.2417345547112467,
+     0.3291240180480665,
+     -0.8657384446499351,
+     0.9994242947953971
+    ],
+    "sd": [
+     0.1354891563845677,
+     0.0901917582425141,
+     0.12557144272260556,
+     1.2393883748382177,
+     0.013840892840731029
+    ],
+    "w": [
+     0.7227996045089119,
+     1.1303567661974874,
+     -0.3106778200110018,
+     1.6166219310517878,
+     0.09647487003309678
+    ],
+    "b": -3.2947386371556635
+   }
+  },
+  "adapt": {
+   "probe": {
+    "F": 8.0,
+    "v": 0.4,
+    "T": 0.3
+   }
+  },
+  "tune_return": -2.779718753781596,
+  "stage1": {
+   "probing|score q90 F6->10 느리게": -1.7,
+   "probing|score q50 F6->10 느리게": -1.87,
+   "probing|sag q90 F6->10 많이 느리게": -2.09,
+   "probing|전환 없음 F6": -2.22,
+   "probing|score q50 F8->10 느리게": -2.25,
+   "probing|sag q50 F6->8 느리게": -2.37,
+   "probing|sag q90 F6->10 느리게": -2.49,
+   "probing|score q70 F6->10 느리게": -2.57,
+   "probing|score q90 F6->10 많이 느리게": -2.69,
+   "probing|score q70 F8->10 느리게": -2.85,
+   "probing|score q90 F6->8 느리게": -2.99,
+   "probing|score q90 F8->10 느리게": -3.2,
+   "probing|sag q90 F6->8 많이 느리게": -3.39,
+   "probing|sag q50 F6->10 느리게": -3.41,
+   "probing|score q90 F8->10 많이 느리게": -3.65,
+   "probing|sag q70 F8->10 느리게": -3.77,
+   "probing|sag q50 F8->10 느리게": -3.81,
+   "probing|score q90 F6->8 많이 느리게": -3.88,
+   "probing|sag q90 F8->10 많이 느리게": -3.92,
+   "probing|전환 없음 F8": -3.92,
+   "probing|sag q70 F6->10 느리게": -3.93,
+   "probing|sag q90 F6->8 느리게": -3.96,
+   "probing|sag q90 F8->10 느리게": -4.17,
+   "probing|score q70 F6->8 느리게": -4.26,
+   "probing|score q50 F6->8 느리게": -4.28,
+   "probing|score q70 F6->8 많이 느리게": -4.48,
+   "probing|sag q70 F6->8 느리게": -5.01,
+   "probing|sag q70 F6->8 많이 느리게": -5.37,
+   "probing|score q70 F6->10 많이 느리게": -5.55,
+   "probing|sag q70 F6->10 많이 느리게": -5.69,
+   "probing|sag q50 F6->8 많이 느리게": -6.56,
+   "probing|sag q70 F8->10 많이 느리게": -6.81,
+   "probing|sag q50 F6->10 많이 느리게": -7.56,
+   "probing|score q70 F8->10 많이 느리게": -7.57,
+   "probing|score q50 F8->10 많이 느리게": -8.34,
+   "probing|score q50 F6->8 많이 느리게": -8.75,
+   "probing|sag q50 F8->10 많이 느리게": -8.95,
+   "probing|score q50 F6->10 많이 느리게": -10.13,
+   "probing|score q50 F4->8 느리게": -16.56,
+   "probing|sag q50 F4->8 많이 느리게": -17.34,
+   "probing|score q50 F4->10 느리게": -19.32,
+   "probing|sag q50 F4->10 느리게": -19.5,
+   "probing|sag q50 F4->10 많이 느리게": -19.85,
+   "probing|sag q50 F4->8 느리게": -20.41,
+   "probing|score q50 F4->8 많이 느리게": -21.59,
+   "probing|score q50 F4->10 많이 느리게": -21.78,
+   "probing|sag q70 F4->8 느리게": -24.57,
+   "probing|sag q70 F4->8 많이 느리게": -24.65,
+   "probing|score q70 F4->10 느리게": -25.1,
+   "probing|sag q70 F4->10 많이 느리게": -25.44,
+   "probing|score q70 F4->8 느리게": -25.5,
+   "probing|score q70 F4->8 많이 느리게": -26.62,
+   "probing|sag q70 F4->10 느리게": -26.78,
+   "probing|score q70 F4->10 많이 느리게": -28.45,
+   "probing|score q90 F4->10 느리게": -31.39,
+   "probing|score q90 F4->8 느리게": -32.03,
+   "probing|score q90 F4->10 많이 느리게": -32.15,
+   "probing|score q90 F4->8 많이 느리게": -32.32,
+   "probing|sag q90 F4->10 느리게": -33.08,
+   "probing|sag q90 F4->8 느리게": -33.08,
+   "probing|sag q90 F4->8 많이 느리게": -33.19,
+   "probing|sag q90 F4->10 많이 느리게": -33.63
+  },
+  "stage2": {
+   "probing|score q50 F6->10 느리게": -2.78,
+   "probing|score q90 F6->10 느리게": -3.82,
+   "probing|sag q90 F6->10 많이 느리게": -5.31,
+   "probing|전환 없음 F6": -6.05
+  }
+ }
+}

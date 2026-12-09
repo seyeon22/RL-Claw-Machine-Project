@@ -1,22 +1,3 @@
-"""
-train_sac.py
-============
-SAC (Stable-Baselines3) 로 집게 힘/이동 속도 정책 학습. 학습은 p.DIRECT (GUI 없음).
-
-과제 기본값: 공, 집게 힘 4N 고정 (RL 은 이동 속도만 결정), 배출구 16cm, 운반 중 충격, 집는 위치 오차 0~3cm
-권장 순서 (물체 1개로 먼저 검증 -> 6~10개로 확장, 실제 기계처럼 질량/마찰/크기는 관측 안 함)
-    python train_sac.py --num-objects 1    --timesteps 30000  --no-object-props --slip-obs --name sac_push_1obj
-    python train_sac.py --num-objects 6-10 --timesteps 300000 --no-object-props --slip-obs --name sac_push --init results/sac_push_1obj.zip
-충격 없는 과제: --push-prob 0 --grasp-offset 0
-이전 과제 (큐브, 힘도 RL 이 결정, 상자 26cm):  --variable-force --shape cube --bin-inner 0.26 --no-chute
-    (--robot panda 로 이전 Panda 로봇팔 버전 학습)
-
-결과
-    results/<name>.zip                   학습된 모델
-    results/<name>_training_rewards.csv  에피소드별 리턴/성공률/낙하/시간/평균 힘
-    results/<name>_checkpoints/          중간 체크포인트
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -25,25 +6,114 @@ import json
 import os
 import time
 
-import numpy as np
-from stable_baselines3 import SAC
-from stable_baselines3.common.callbacks import BaseCallback, CallbackList, CheckpointCallback
-from stable_baselines3.common.env_util import make_vec_env
-from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+from stable_baselines3.common.callbacks import BaseCallback, CallbackList  # noqa: E402
 
-from baseline import add_task_args, parse_num_objects, task_kwargs
-from claw_env import ClawEnv
+from claw_env import GAMMA, REWARDS, ClawGymEnv  # noqa: E402
 
-try:
-    import tensorboard  # noqa: F401  (있으면 results/tb 에 로그)
-    HAS_TB = True
-except ImportError:
-    HAS_TB = False
+ROOT = os.path.dirname(os.path.abspath(__file__))
 
 
+# 공통 (SAC / PPO / RPPO)
+def train_args(desc: str) -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(description=desc)
+    ap.add_argument("--reward", default="R3", choices=list(REWARDS), help="보상 설정 (기본 R3: +20 성공, −10 집기 실패, −5 낙하)")
+    ap.add_argument("--seed", type=int, default=0, help="학습 시드 (보고서: 0, 1, 2)")
+    ap.add_argument("--steps", type=int, default=500_000, help="환경 상호작용 수 = 제어 스텝 (보고서: 50만)")
+    ap.add_argument("--n-envs", type=int, default=4, help="병렬 환경 수 (보고서: 4)")
+    ap.add_argument("--out", default=None, help="저장 경로 (기본 runs/<algo>_<reward>_s<seed>.zip)")
+    ap.add_argument("--checkpoints", default=None, help="중간 저장 스텝, 예: 500000,1000000 -> <out>_500000.zip ...")
+    ap.add_argument("--device", default="auto", help="auto | cpu | cuda")
+    return ap
+
+
+def device_for(args, default_gpu: bool) -> str:
+    if args.device != "auto":
+        return args.device
+    return "cuda" if default_gpu and torch.cuda.is_available() else "cpu"
+
+
+def make_train_env(args, tag: str, norm_reward: bool):
+    from stable_baselines3.common.env_util import make_vec_env
+    from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecNormalize
+    sub = args.n_envs > 1
+    env = make_vec_env(ClawGymEnv, args.n_envs, seed=90_000 + 1000 * args.seed, env_kwargs=dict(reward=args.reward),
+                       vec_env_cls=SubprocVecEnv if sub else DummyVecEnv, vec_env_kwargs=dict(start_method="fork") if sub else None,
+                       monitor_dir=os.path.join(ROOT, "runs", "monitor", tag), monitor_kwargs=dict(info_keywords=("succ", "miss", "air")))
+    if norm_reward:
+        env = VecNormalize(env, norm_obs=False, norm_reward=True, gamma=GAMMA)
+    return env
+
+
+class Progress(BaseCallback):
+    def __init__(self, every=20_000):
+        super().__init__()
+        self.every, self.next = every, every
+
+    def _on_step(self):
+        if self.num_timesteps >= self.next:
+            self.next += self.every
+            B = list(self.model.ep_info_buffer)
+            if B:
+                m = {k: np.mean([x[k] for x in B]) for k in ("succ", "miss", "air", "r")}
+                print(f"[{self.num_timesteps:8d} steps] 최근 {len(B)}판: 성공 {m['succ']:.2f}  집기 실패 {m['miss']:.2f}  "
+                      f"낙하 {m['air']:.2f}  리턴 {m['r']:.1f}", flush=True)
+        return True
+
+
+class Checkpoints(BaseCallback):
+    def __init__(self, out, at):
+        super().__init__()
+        self.out, self.at = out, sorted(at)
+
+    def _on_step(self):
+        while self.at and self.num_timesteps >= self.at[0]:
+            self.model.save(self.out.replace(".zip", f"_{self.at.pop(0)}.zip"))
+        return True
+
+
+def run_training(algo: str, args, build_model, norm_reward: bool):
+    torch.set_num_threads(1)
+    tag = f"{algo}_{args.reward}_s{args.seed}"
+    out = os.path.abspath(args.out or os.path.join(ROOT, "runs", f"{tag}.zip"))
+    if os.path.exists(out):
+        raise SystemExit(f"{out} 이 이미 있습니다. --out 으로 다른 경로를 주세요.")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    env = make_train_env(args, os.path.basename(out)[:-4], norm_reward)     # 모니터 로그: runs/monitor/<모델 이름>/
+    model = build_model(env)
+    cbs = [Progress()]
+    if args.checkpoints:
+        cbs.append(Checkpoints(out, [int(x) for x in args.checkpoints.split(",")]))
+    print(f"학습: {algo.upper()} 보상 {args.reward} {REWARDS[args.reward]}  시드 {args.seed}  {args.steps:,} 스텝  "
+          f"병렬 {args.n_envs}  device {model.device}", flush=True)
+    t0 = time.time()
+    model.learn(args.steps, callback=CallbackList(cbs))
+    model.save(out)
+    with open(out[:-4] + ".json", "w") as f:
+        json.dump(dict(algo=algo, **vars(args), minutes=round((time.time() - t0) / 60, 1)), f, indent=1)
+    B = list(model.ep_info_buffer)
+    print(f"완료 {(time.time() - t0) / 60:.1f}분 -> {out}" + (f"  (최근 리턴 {np.mean([x['r'] for x in B]):.1f})" if B else ""))
+    env.close()
+    return out
+
+
+#  SAC
+def main():
+    ap = train_args("SAC 로 집게 힘·속도 학습")
+    args = ap.parse_args()
+
+    def build(env):
+        from stable_baselines3 import SAC
+        return SAC("MlpPolicy", env, learning_rate=3e-4, buffer_size=500_000, batch_size=256, tau=0.005, gamma=GAMMA, train_freq=1,
+                   gradient_steps=1, ent_coef="auto", learning_starts=10_000, policy_kwargs=dict(net_arch=[256, 256]),
+                   device=device_for(args, default_gpu=True), seed=args.seed)
+    run_training("sac", args, build, norm_reward=False)
+
+
+# 이전 과제(흩어진 공)의 학습 로그 콜백. experiments/ 의 이전 학습 코드(common/train.py 등)가 import 하므로 그대로 둠
 class EpisodeCSVLogger(BaseCallback):
-    """에피소드가 끝날 때마다 CSV 한 줄 기록 + 주기적으로 콘솔 요약."""
-
     FIELDS = ["episode", "timesteps", "return", "length", "success_rate", "acquired", "n_objects",
               "drops", "sim_time", "mean_grip_force", "wall_time"]
 
@@ -95,61 +165,6 @@ class EpisodeCSVLogger(BaseCallback):
 
     def _on_training_end(self):
         self.f.close()
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--num-objects", type=str, default="6-10", help="'1' 또는 '3-5'")
-    ap.add_argument("--robot", choices=["gantry", "panda"], default="gantry", help="gantry=천장 집게, panda=로봇팔")
-    ap.add_argument("--timesteps", type=int, default=100_000)
-    ap.add_argument("--n-envs", type=int, default=4, help="병렬 시뮬레이션 수 (SubprocVecEnv)")
-    ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--name", type=str, default="sac_claw")
-    ap.add_argument("--out", type=str, default="results")
-    ap.add_argument("--init", type=str, default=None, help="이어서 학습할 모델 (.zip), 예: 1개 물체로 학습한 모델")
-    ap.add_argument("--max-force", type=float, default=None, help="집게 최대 힘 [N] (기본 gantry 10, panda 50)")
-    ap.add_argument("--lambda-force", type=float, default=0.5)
-    ap.add_argument("--lambda-time", type=float, default=1.0)
-    ap.add_argument("--no-object-props", action="store_true", help="질량/마찰/크기를 관측에서 제외 (실제 기계 조건)")
-    ap.add_argument("--slip-obs", action="store_true", help="미끄러짐 변위를 관측에 추가")
-    ap.add_argument("--device", type=str, default="auto")
-    add_task_args(ap)
-    args = ap.parse_args()
-    os.makedirs(args.out, exist_ok=True)
-
-    env_kwargs = dict(num_objects=parse_num_objects(args.num_objects), robot=args.robot, max_force=args.max_force,
-                      lambda_force=args.lambda_force, lambda_time=args.lambda_time,
-                      observe_object_props=not args.no_object_props, observe_slip=args.slip_obs,
-                      **task_kwargs(args))
-    vec_cls = SubprocVecEnv if args.n_envs > 1 else DummyVecEnv
-    env = make_vec_env(ClawEnv, n_envs=args.n_envs, seed=args.seed, env_kwargs=env_kwargs, vec_env_cls=vec_cls)
-
-    if args.init:
-        model = SAC.load(args.init, env=env, device=args.device)
-        print(f"loaded {args.init}")
-    else:
-        model = SAC("MlpPolicy", env, verbose=0, seed=args.seed, device=args.device,
-                    learning_rate=3e-4, buffer_size=300_000, learning_starts=2_000,
-                    batch_size=256, gamma=0.99, tau=0.005, train_freq=1, gradient_steps=1,
-                    ent_coef="auto", policy_kwargs=dict(net_arch=[256, 256]),
-                    tensorboard_log=os.path.join(args.out, "tb") if HAS_TB else None)
-
-    callbacks = CallbackList([
-        EpisodeCSVLogger(os.path.join(args.out, f"{args.name}_training_rewards.csv")),
-        CheckpointCallback(save_freq=max(10_000 // args.n_envs, 1),
-                           save_path=os.path.join(args.out, f"{args.name}_checkpoints"), name_prefix=args.name),
-    ])
-    t0 = time.time()
-    model.learn(total_timesteps=args.timesteps, callback=callbacks, tb_log_name=args.name,
-                reset_num_timesteps=args.init is None)
-    path = os.path.join(args.out, args.name)
-    model.save(path)
-    # 평가/시각화 때 같은 관측 설정으로 환경을 만들 수 있도록 함께 저장
-    cfg = {k: v for k, v in env_kwargs.items() if k != "num_objects"}
-    with open(path + "_env.json", "w") as f:
-        json.dump(cfg, f, indent=2)
-    print(f"done in {(time.time() - t0) / 60:.1f} min -> {path}.zip")
-    env.close()
 
 
 if __name__ == "__main__":

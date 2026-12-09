@@ -1,0 +1,141 @@
+{
+ "Easy": {
+  "name": "기존 F4",
+  "spec": {
+   "kind": "po_rule",
+   "F": 4.0,
+   "speeds": {
+    "lift_v0": 0.4,
+    "lift_v1": 0.9,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0
+   }
+  },
+  "tune_return": 87.46527790633134
+ },
+ "Medium": {
+  "name": "기존 F4 반응",
+  "spec": {
+   "kind": "po_rule",
+   "F": 4.0,
+   "speeds": {
+    "lift_v0": 0.4,
+    "lift_v1": 0.9,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0
+   },
+   "react": {
+    "thresh": 0.04,
+    "v_slow": 0.4,
+    "dF": 4.0,
+    "hold": 0.3
+   }
+  },
+  "tune_return": 77.52279179641697
+ },
+ "Hard": {
+  "name": "기존 F8 반응",
+  "spec": {
+   "kind": "po_rule",
+   "F": 8.0,
+   "speeds": {
+    "lift_v0": 0.4,
+    "lift_v1": 0.9,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0
+   },
+   "react": {
+    "thresh": 0.04,
+    "v_slow": 0.4,
+    "dF": 4.0,
+    "hold": 0.3
+   }
+  },
+  "tune_return": 61.90473539591999
+ },
+ "Mixed": {
+  "name": "기존 F8 반응",
+  "spec": {
+   "kind": "po_rule",
+   "F": 8.0,
+   "speeds": {
+    "lift_v0": 0.4,
+    "lift_v1": 0.9,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0
+   },
+   "react": {
+    "thresh": 0.04,
+    "v_slow": 0.4,
+    "dF": 4.0,
+    "hold": 0.3
+   }
+  },
+  "tune_return": 47.810974988023496
+ },
+ "Heavy": {
+  "name": "들기 느리게 F10",
+  "spec": {
+   "kind": "po_rule",
+   "F": 10.0,
+   "speeds": {
+    "lift_v0": 0.2,
+    "lift_v1": 0.5,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0
+   }
+  },
+  "tune_return": -4.88409722222222
+ },
+ "Slippery": {
+  "name": "둘 다 느리게 F10",
+  "spec": {
+   "kind": "po_rule",
+   "F": 10.0,
+   "speeds": {
+    "lift_v0": 0.2,
+    "lift_v1": 0.5,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0,
+    "v_descend": 0.4
+   }
+  },
+  "tune_return": -40.22144097222222
+ },
+ "Strong shock": {
+  "name": "기존 F8",
+  "spec": {
+   "kind": "po_rule",
+   "F": 8.0,
+   "speeds": {
+    "lift_v0": 0.4,
+    "lift_v1": 0.9,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0
+   }
+  },
+  "tune_return": 36.84434304586389
+ },
+ "Combined": {
+  "name": "들기 느리게 F10",
+  "spec": {
+   "kind": "po_rule",
+   "F": 10.0,
+   "speeds": {
+    "lift_v0": 0.2,
+    "lift_v1": 0.5,
+    "lift_ramp": 0.4,
+    "trans_v0": 0.8,
+    "v_transport": 1.0
+   }
+  },
+  "tune_return": 7.625000000000003
+ }
+}
