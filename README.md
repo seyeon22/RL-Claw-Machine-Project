@@ -4,7 +4,7 @@ PyBullet으로 만든 3D 인형뽑기 기계에서, 통 안에 무작위로 쌓�
 집게의 **힘 F와 이동 속도 v**를 강화학습(SAC, PPO, Recurrent PPO)으로 학습하고, 튜닝한 규칙 기반 정책과 같은 조건에서 비교했다.
 물체의 질량과 마찰계수는 알려 주지 않는다. 같은 동작이라도 물체에 따라 결과가 달라지므로, 집게와 물체가 주고받는 반응을 보고 힘과 속도를 조절해야 한다.
 
-![scenes](experiments/1207_cuboid/figures/scenes.png)
+![집게가 직육면체를 배출구로 옮기는 모습](images/claw_transport.png)
 
 ## 팀 · 보고서
 

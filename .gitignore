@@ -48,7 +48,6 @@ experiments/partial_obs_1126/**/*.py
 experiments/partial_obs_1126/**/*.sh
 
 # 예외: README 그림, 상위 PPO 모델(실험 1)
-!experiments/1207_cuboid/figures/scenes.png
 !experiments/1207_cuboid/figures/exp2.png
 !experiments/1207_cuboid/models/hl_*.pt
 !experiments/1207_cuboid/models/hl_*.json
